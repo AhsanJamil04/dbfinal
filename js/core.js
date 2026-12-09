@@ -143,7 +143,8 @@ window.App = (function () {
   }
   function route() {
     const name = (location.hash || '#home').slice(1) || 'home';
-    const page = $('#page');
+    const old = $('#page'), page = old.cloneNode(false); // a fresh element drops the previous page's listeners
+    old.replaceWith(page);
     let found = chapters.find(c => c.id === name), t = tools.find(x => x.id === name);
     if (!found && !t) { t = tools.find(x => x.id === 'home'); }
     try {
