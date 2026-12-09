@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIS3530 Exam Route</title>
+<meta name="claude:search" content="An interactive study site for an introductory database systems course: relational model, relational algebra, SQL, ER modeling, normalization, triggers and transactions. Learners run live SQL and relational algebra, step through worked examples, compute FD closures and precedence graphs, drill flashcards and practice questions, and track progress. Styled like a green transit line map where each chapter is a station.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@700;800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<script>try{var t=JSON.parse(localStorage.getItem('cis3530.v1')||'{}').theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<div class="app">
+  <nav class="side" id="side" aria-label="Chapters">
+    <a class="brand" href="#home"><b>CIS3530 route</b><span>Final exam · Sun Dec 13, 8:30am · ROZH 101</span></a>
+    <h5>Chapters (syllabus order)</h5>
+    <ul class="route line" id="routeList"></ul>
+    <h5>Study tools</h5>
+    <ul class="route tools" id="toolList"></ul>
+  </nav>
+  <div class="main">
+    <header class="top">
+      <button class="btn sm menu" id="menuBtn" aria-label="Open chapter menu">☰</button>
+      <div class="searchbox">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Search terms, formulas, questions…  (press /)" autocomplete="off" aria-label="Search the site">
+        <div class="results" id="results" role="listbox"></div>
+      </div>
+      <span class="count hide-s" id="topProg"></span>
+      <button class="btn sm" id="themeBtn" aria-label="Switch light or dark mode">◐</button>
+    </header>
+    <main class="page" id="page"><p>Loading…</p></main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-asm.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ra.js"></script>
+<script src="js/datasets.js"></script>
+<script src="js/sqlplay.js"></script>
+<script src="js/norm.js"></script>
+<script src="js/txn.js"></script>
+<script src="js/er.js"></script>
+<script src="js/ch-model-ra.js"></script>
+<script src="js/ch-sql.js"></script>
+<script src="js/ch-er-norm.js"></script>
+<script src="js/ch-ddl-txn.js"></script>
+<script src="js/bank.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/quizzes.js"></script>
+<script src="js/boot.js"></script>
+</body>
+</html>
