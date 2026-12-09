@@ -162,7 +162,9 @@ window.App = (function () {
     S.set('last', name);
     refreshNav();
     $('#side').classList.remove('open');
+    afterRoute.forEach(f => { try { f(page, name, found || null); } catch (e) { console.error(e); } });
   }
+  const afterRoute = []; // hooks: f(pageEl, routeName, chapterOrNull)
   function refreshNav() {
     const cur = (location.hash || '#home').slice(1) || 'home';
     $('#routeList').innerHTML = chapters.map(c => {
@@ -196,5 +198,5 @@ window.App = (function () {
   }
   function go(r, el) { App._scrollTo = el || null; if ((location.hash.slice(1) || 'home') === r) route(); else location.hash = r; }
 
-  return { S, esc, $, $$, toast, relHTML, stepperHTML, stepperMount, tabsMount, bmBtn, chapter, tool, chapters, tools, chapProgress, route, refreshNav, addIndex, buildChapterIndex, search, go, index, meta };
+  return { S, esc, $, $$, toast, relHTML, stepperHTML, stepperMount, tabsMount, bmBtn, chapter, tool, chapters, tools, chapProgress, route, refreshNav, addIndex, buildChapterIndex, search, go, index, meta, afterRoute };
 })();
