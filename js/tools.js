@@ -58,31 +58,23 @@
     ['ddl', 'ddl', '<b>DDL is conceptual only</b>: no memorising command syntax.'],
     ['secrec', 'secrec', '<b>Security and recovery basics</b> from Week 12: GRANT/REVOKE, least privilege, SQL injection, WAL, UNDO/REDO, checkpoints.']
   ];
-  const PLAN = [
-    [8, 'Transactions and 2PL, then security & recovery', 'txn'],
-    [9, 'Normalization: FDs → BCNF, 4NF, non-loss', 'norm'],
-    [10, 'ER: draw, map to relations, reverse', 'er'],
-    [11, 'SQL DML, relational algebra, relational model', 'sql'],
-    [12, 'Constraints, triggers, functions; then a full mock exam', 'exam'],
-    [13, 'Exam morning: revision mode only', 'revise']
-  ];
   App.tool({
     id: 'home', title: 'Home: route map', render: () => {
       const st = stats(), last = S.get('last', 'home'), lastCh = App.chapters.find(c => c.id === last);
       const next = App.chapters.find(c => App.chapProgress(c).p < 1);
-      const today = new Date(); const ex = S.get('exams', []);
+      const ex = S.get('exams', []);
       const best = ex.length ? Math.max(...ex.map(x => Math.round(100 * x.mc / x.mn))) : null;
       return `<div class="hero"><div class="heroTop"><div><div class="crumb" style="color:var(--lime)">CIS*3530 Database Systems & Concepts · Fall 2026 · Ritu Chaturvedi</div><h1>Your route to the final</h1>
         <p>Nine stations, one per syllabus topic. Work through each chapter, mark sections understood, and the line fills in. Every simulator runs real queries in your browser.</p></div>${cdHTML()}</div>
         <div class="tmap">${mapSVG(false)}${mapSVG(true)}</div></div>
-        <div class="row" style="margin:-4px 0 18px">${next ? `<a class="btn pri" href="#${next.id}">Next stop: ${esc(next.short)} ▶</a>` : '<a class="btn pri" href="#revise">Everything marked: revise ▶</a>'}${lastCh && lastCh !== next ? `<a class="btn" href="#${lastCh.id}">Resume ${esc(lastCh.short)}</a>` : ''}<a class="btn" href="#watch">▶ Video lessons</a><a class="btn" href="#podcast">☾ Bedtime podcast</a><a class="btn" href="#drills">Unlimited drills</a><a class="btn" href="#quizzes">Class quizzes</a><a class="btn" href="#exam">Mock exam</a><a class="btn" href="#revise">Last-minute revision</a><a class="btn" href="#grades">Grade calculator</a></div>
+        ${App.Plan ? App.Plan.strip() : ''}<div class="row" style="margin:-4px 0 18px">${next ? `<a class="btn pri" href="#${next.id}">Next stop: ${esc(next.short)} ▶</a>` : '<a class="btn pri" href="#revise">Everything marked: revise ▶</a>'}${lastCh && lastCh !== next ? `<a class="btn" href="#${lastCh.id}">Resume ${esc(lastCh.short)}</a>` : ''}<a class="btn" href="#watch">▶ Video lessons</a><a class="btn" href="#podcast">☾ Bedtime podcast</a><a class="btn" href="#drills">Unlimited drills</a><a class="btn" href="#quizzes">Class quizzes</a><a class="btn" href="#exam">Mock exam</a><a class="btn" href="#revise">Last-minute revision</a><a class="btn" href="#grades">Grade calculator</a></div>
         <div class="grid3 feat"><a class="panel" href="#watch"><h3>▶ Watch</h3><p>${(App.LESSONS || []).length} narrated, animated video lessons, one per chapter (${(App.LESSONS || []).reduce((n, l) => n + App.Lessons.mins(l), 0)} min in all). Pictures build up as the narrator explains, with a check question in each.</p><span class="tag g">${Object.keys(S.map('lw')).length}/${(App.LESSONS || []).length} watched</span></a>
         <a class="panel" href="#drills"><h3>∞ Drill</h3><p>${(App.DRILLS || []).length} kinds of exam question generated fresh every time: closures, keys, normal forms, schedules, logs, NULL traps, ER mapping. Each with a worked answer.</p><span class="tag g">${Object.values(S.map('drill')).reduce((n, d) => n + (d.n || 0), 0)} answered</span></a>
         <a class="panel" href="#playbook"><h3>✎ Answer</h3><p>The exam playbook: a time plan, a method and a model answer for every short-answer type, and the query patterns behind most SQL and algebra questions.</p><span class="tag g">8 answer types</span></a></div>
         <div class="stat"><div><b>${st.k}/${st.n}</b><span>sections understood</span></div><div><b>${st.ex}/${st.exT}</b><span>worked examples finished</span></div><div><b>${st.known}/${st.cards}</b><span>flashcards known (box 4+)</span></div><div><b>${st.tried ? Math.round(100 * st.right / st.tried) + '%' : '–'}</b><span>practice correct (${st.tried}/${st.bank} tried)</span></div><div><b>${best === null ? '–' : best + '%'}</b><span>best mock exam (${ex.length} taken)</span></div></div>
         <div class="grid2"><div class="panel"><h3>What the review lecture stressed</h3><ul class="tight">${STRESS.map(([r, ch, t]) => `<li>${t} <a href="#${r}">Open ▸</a></li>`).join('')}</ul></div>
         <div><div class="panel" style="margin-bottom:12px"><h3>Class quizzes from scratch</h3><p>All nine CourseLink quizzes (1–6, 8–10) with their tables and original options. Answer each one fresh, then read why the key is right.</p><a class="btn pri" href="#quizzes">Start the class quizzes ▸</a></div>
-        <div class="panel"><h3>Five-day plan</h3><ul class="tight">${PLAN.map(([d, t, r]) => { const past = today.getMonth() === 11 && today.getFullYear() === 2026 && today.getDate() > d; return `<li style="${past ? 'opacity:.55' : ''}"><b>Dec ${d}</b>: <a href="#${r}">${t}</a>${today.getFullYear() === 2026 && today.getMonth() === 11 && today.getDate() === d ? ' <span class="tag hot">today</span>' : ''}${(ep => ep ? `<br><a class="refs" href="#podcast" data-goto="podcast|pod-${ep.id}">☾ Bedtime: ${esc(ep.title)}</a>` : '')((App.PODCAST || []).find(e => e.date === '2026-12-' + String(d).padStart(2, '0')))}</li>`; }).join('')}</ul></div></div></div>
+        <div class="panel">${App.Plan ? App.Plan.days() : ''}</div></div></div>
         <h2>Exam format</h2><div class="grid3"><div class="panel"><h4>Section 1</h4><p>15–20 multiple choice, possibly matching (about 20–22 marks).</p></div><div class="panel"><h4>Section 2</h4><p>4–5 short answers: the more important part. Covers almost everything taught.</p></div><div class="panel"><h4>Logistics</h4><p>Sun Dec 13, 8:30–10:30am, ROZH 101 (Rozanski). Possible bonus: your instructor's name and the name of the Head of the School of Computer Science: check the SoCS website.</p></div></div>
         <h2>Chapters</h2><div class="chapcards">${App.chapters.map(c => { const p = App.chapProgress(c); return `<a class="chap" href="#${c.id}"><span class="tag g">${esc(c.week)}</span> ${HOTCH.includes(c.id) ? '<span class="tag hot">stressed in review</span>' : ''}<h3>${esc(c.title)}</h3><p>${esc(strip(c.intro).slice(0, 140))}…</p><div class="bar"><i style="width:${Math.round(p.p * 100)}%"></i></div><div class="mini"><span>${p.k}/${p.n} sections</span><span>${Math.round(p.p * 100)}%</span></div></a>`; }).join('')}</div>`;
     }
