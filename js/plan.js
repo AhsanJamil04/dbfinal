@@ -81,14 +81,14 @@
   App.tool({
     id: 'plan', title: 'Study plan', render() {
       const ti = todayIdx();
-      return `<div class="crumb">Study plan · Thursday Dec 10, 10:30pm → Sunday Dec 13, 8:30am</div><h1>From zero to the final</h1>
-        <p class="lede">Two and a half days, starting tonight with nothing studied: a late night to 3:45am, then two full days. Every task links to the exact lesson, section, quiz or drill. Tick a task when it is done; ticks stay in this browser.</p>
+      return `<div class="crumb">Study plan · Thursday Dec 10, 10:45pm → Sunday Dec 13, 8:30am</div><h1>From zero to the final</h1>
+        <p class="lede">Two and a half days, starting tonight with nothing studied: a late night to about 4am, then two full days. Every task links to the exact lesson, section, quiz or drill. Tick a task when it is done; ticks stay in this browser.</p>
         ${frag('next')}<div class="stat" data-plfrag="sum">${F.sum()}</div>${frag('left')}
         <details class="panel pl-how"><summary><b>How to use this plan</b></summary><ul class="tight">
           <li><b class="pl-star">★</b> marks the must-dos. If a block runs long, finish its ★ tasks and move on when its time is up. Saturday afternoon has a catch-up slot.</li>
           <li>Answer every quiz question and drill yourself <b>before</b> reading the answer. Getting it wrong first is what makes it stick.</li>
           <li>Work 50 minutes, rest 10. Phone in another room.</li>
-          <li>Tonight ends at 3:45am, so Friday starts at 11:45am: keep the 7 hours of sleep. Sleep is when the day's work gets stored, and a tired brain on Friday undoes tonight. The bedtime episodes are review, not new material.</li><li>Late at night: water, lights on, stand up during breaks, no bed until the block is done.</li>
+          <li>Tonight ends at about 4am, so Friday starts at 11:45am: keep the 7 hours of sleep. Sleep is when the day's work gets stored, and a tired brain on Friday undoes tonight. The bedtime episodes are review, not new material.</li><li>Late at night: water, lights on, stand up during breaks, no bed until the block is done.</li>
           <li>Short-answer questions are the bigger part of the exam, so the playbook tasks are must-dos.</li></ul></details>
         ${DAYS.map((d, i) => `<section class="pl-day" id="plan-${d.id}"><div class="pl-dh"><div><div class="crumb">${esc(new Date(d.date + 'T12:00:00').toLocaleDateString('en-CA', { weekday: 'short', month: 'short', day: 'numeric' }))}${i === ti ? ' · <span class="tag hot">today</span>' : ''}</div><h2>${esc(d.name)}</h2><p class="refs" style="margin:2px 0 0">${esc(d.theme)}</p></div><div class="pl-dp" data-plfrag="day:${d.id}">${F.day(d.id)}</div></div>
           ${d.blocks.map(b => { const now = isNow(d, b); return `<div class="pl-blk ${now ? 'now' : ''}"><div class="pl-time">${range(b)}${now ? '<br><span class="tag hot">now</span>' : ''}</div><div class="pl-bb"><h4>${esc(b.t)}</h4><ul class="pl-tasks">${all.filter(t => t.blk === b).map(row).join('')}</ul></div></div>`; }).join('')}</section>`).join('')}`;

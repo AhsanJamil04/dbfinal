@@ -1,27 +1,27 @@
-/* plan-data: the study plan from Thursday night (Dec 10, 10:30pm) to the exam. Task: [id, text, route|anchor or null, minutes, must-do].
+/* plan-data: the study plan from Thursday night (Dec 10, 10:45pm) to the exam. Task: [id, text, route|anchor or null, minutes, must-do].
    Times before 4am belong to the night before (the plan's day rolls over at 4am). */
 App.PLAN = [
   {
-    id: 'thu', date: '2026-12-10', name: 'Thursday night', theme: 'Tables, relational algebra and SQL, until 3:45am', blocks: [
-      { from: '22:30', to: '23:20', t: 'The relational model', tasks: [
+    id: 'thu', date: '2026-12-10', name: 'Thursday night', theme: 'Tables, relational algebra and SQL, until about 4am', blocks: [
+      { from: '22:45', to: '23:35', t: 'The relational model', tasks: [
         ['w1', 'Watch the video lesson: the relational model', 'watch|ls-model', 5, 1],
         ['w2', 'Read the chapter: terms, keys, integrity constraints. Mark each section understood', 'model', 35, 1],
         ['w3', 'Class Quiz 1 from scratch, then read why each answer is right', 'quizzes|qz-q1', 15, 1],
         ['w4', 'Drill: possible keys from an instance (do 5)', 'drills|dr-keysinst', 10, 0]] },
-      { from: '23:25', to: '01:00', t: 'Relational algebra', tasks: [
+      { from: '23:40', to: '01:15', t: 'Relational algebra', tasks: [
         ['w5', 'Watch the video lesson: relational algebra', 'watch|ls-ra', 5, 1],
         ['w6', 'Read σ select, π project and the joins', 'ra|ra-sp', 30, 1],
         ['t0a', 'Rename ρ, self-joins and the set operators ∪ ∩ −', 'ra|ra-rename', 15, 1],
         ['w7', 'Division (÷) for "all / every" questions, with the worked example', 'ra|ra-division', 20, 1],
         ['w9', 'Class Quiz 2', 'quizzes|qz-q2', 15, 1],
         ['w11', 'Playbook: how to answer a relational algebra question', 'playbook|pb-ra', 10, 1]] },
-      { from: '01:10', to: '03:30', t: 'SQL queries (10-minute break halfway)', tasks: [
+      { from: '01:25', to: '03:45', t: 'SQL queries (10-minute break halfway)', tasks: [
         ['t1', 'Watch the video lesson: SQL queries', 'watch|ls-sql', 8, 1],
         ['t2', 'Order of a SELECT, WHERE, ORDER BY and joins', 'sql|sql-order', 40, 1],
         ['t3', 'Subqueries, set operators, GROUP BY and HAVING', 'sql|sql-subq', 50, 1],
         ['t4', 'Division in SQL (double NOT EXISTS), then INSERT, UPDATE, DELETE', 'sql|sql-division', 25, 1],
         ['t8', 'Playbook: how to answer a write-the-SQL question', 'playbook|pb-sql', 10, 1]] },
-      { from: '03:35', t: 'Bed: set an alarm for 11:00am (7 hours of sleep is what stores tonight)', bed: 1, tasks: [['w12', '', 'podcast|pod-wed', 13, 0]] }
+      { from: '03:50', t: 'Bed: set an alarm for 11:00am (7 hours of sleep is what stores tonight)', bed: 1, tasks: [['w12', '', 'podcast|pod-wed', 13, 0]] }
     ]
   },
   {
