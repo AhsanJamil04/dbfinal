@@ -145,7 +145,7 @@
     render: () => {
       const tn = tonight();
       return `<div class="crumb">Audio · one episode for each night before the exam</div><h1>Bedtime Databases</h1>
-      <p class="lede">A calm audio episode for each night before Sunday's exam, 12 to 13 minutes long, with a short 4-minute recap on Saturday. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
+      <p class="lede">A calm audio episode for each night before Sunday's exam, 14 to 15 minutes long, with a short 4-minute recap on Saturday. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
       ${tn ? '' : '<p class="panel">No episode tonight: it is exam day or later. All four are still here to replay.</p>'}
       <div class="bd-player" data-pplayer><div class="bd-now"><div><div class="refs" data-pseg></div><b data-pname></b></div><span class="refs" data-psl></span></div>
         <div class="bd-seek"><span data-pt>0:00</span><input type="range" min="0" max="1000" value="0" data-pseek aria-label="Position in episode"><span data-pd>-0:00</span></div>
