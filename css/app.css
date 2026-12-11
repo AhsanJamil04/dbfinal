@@ -661,3 +661,9 @@ html.podnight{overflow:hidden}
 .pl-min{font-size:12.5px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
 .pl-days li{margin-bottom:6px}
 @media (max-width:640px){.pl-blk{grid-template-columns:minmax(0,1fr)}.pl-time{margin-bottom:4px}.pl-dp{text-align:left;min-width:0;flex:1 1 100%}.pl-t{flex-wrap:wrap}.pl-t label{flex:1 1 100%}.pl-t .pl-min{margin-left:30px}.pl-t .btn{margin-left:auto}}
+
+/* offline page */
+.off-st.ok{border-color:var(--g2);background:var(--gsoft)}
+.off-big{font:800 22px/1.2 'Inter Tight',sans-serif;letter-spacing:-.01em}
+.off-st .btn{min-height:46px}
+.off-steps{padding-left:1.3em}.off-steps li{margin:0 0 10px}
