@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Records the Bedtime Databases episodes from js/podcast-data.js (macOS only: needs `say` and ffmpeg).
-   Usage: node tools/make-podcast.js [wed thu fri sat]
+/* Records the Bedtime Databases episodes from js/podcast-data.js with the Kokoro neural voices (tools/kokoro.mjs) and ffmpeg.
+   Usage: KOKORO_DIR=<folder with kokoro-js installed> node tools/make-podcast.js [wed thu fri sat]
    Writes audio/bedtime-<id>.mp3 and js/podcast-times.js (cue start times for the synced transcript). */
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -10,22 +10,12 @@ global.App = {};
 eval(fs.readFileSync(path.join(ROOT, 'js/podcast-data.js'), 'utf8'));
 const EPS = App.PODCAST;
 const only = process.argv.slice(2);
-const RATE = 22050;
-const VOICE = { host: ['Samantha', 158], co: ['Daniel', 156] };
+const RATE = 24000;
+const VOICE = { host: ['af_heart', 0.95], co: ['bm_george', 0.95] };
 const GAP = { line: 0.85, title: 0.7, think: 6, seg: 1.4 };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bedtime-'));
 
-/* Spoken forms for things the voices misread. The transcript keeps the written form. */
-const SAY = [
-  [/CIS 3530/g, 'C I S thirty-five thirty'], [/room 101/g, 'room one-oh-one'],
-  [/\bsno\b/g, 'S N O'], [/\bpno\b/g, 'P N O'], [/\bSP\b/g, 'S P'], [/\bAVG\b/g, 'average'],
-  [/\bER\b/g, 'E R'], [/\bBCNF\b/g, 'B C N F'], [/\bDDL\b/g, 'D D L'], [/\bSSN\b/g, 'S S N'], [/\bC I A\b/g, 'CIA']
-];
-const KEEP = new Set(['SQL', 'CIA']);
-function spoken(s) {
-  SAY.forEach(([re, to]) => { s = s.replace(re, to); });
-  return s.replace(/\b[A-Z]{2,}\b/g, w => KEEP.has(w) ? w : w.toLowerCase());
-}
+let K; // tools/kokoro.mjs, loaded in main()
 
 const ff = args => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args]);
 const dur = f => parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString());
@@ -47,13 +37,9 @@ function chime() {
     '-ar', String(RATE), '-ac', '1', '-c:a', 'pcm_s16le', chimeFile]);
   return chimeFile;
 }
-function speak(who, text) {
-  const [v, r] = VOICE[who], aiff = tmp('aiff'), wav = tmp('wav');
-  for (let k = 0; ; k++) { // `say` occasionally hangs: give each line 45 s, then retry
-    try { execFileSync('say', ['-v', v, '-r', String(r), '-o', aiff, spoken(text)], { timeout: 45000, killSignal: 'SIGKILL' }); break; }
-    catch (e) { if (k === 3) throw e; console.log(`retrying a line (${e.code || e.signal})`); }
-  }
-  ff(['-i', aiff, '-ar', String(RATE), '-ac', '1', '-c:a', 'pcm_s16le', wav]);
+async function speak(who, text) {
+  const [v, speed] = VOICE[who], wav = tmp('wav');
+  K.writeWav(wav, await K.render(text, v, speed)); // render() applies the spoken forms (acronyms, symbols, attribute letters)
   return wav;
 }
 
@@ -62,29 +48,32 @@ let TIMES = {};
 if (fs.existsSync(timesFile)) { global.App = {}; eval(fs.readFileSync(timesFile, 'utf8')); TIMES = App.PODCAST_TIMES || {}; }
 
 fs.mkdirSync(path.join(ROOT, 'audio'), { recursive: true });
-EPS.filter(ep => !only.length || only.includes(ep.id)).forEach(ep => {
+(async () => {
+K = await import('./kokoro.mjs');
+for (const ep of EPS.filter(e => !only.length || only.includes(e.id))) {
   const parts = [], cues = []; let t = 0;
   const add = (f, d) => { parts.push(f); t += d === undefined ? dur(f) : d; };
   const pause = s => add(silence(s), s);
-  const say = (who, text, cue) => { const f = speak(who, text), d = dur(f); cues.push([...cue, +t.toFixed(2)]); add(f, d); };
+  const say = async (who, text, cue) => { const f = await speak(who, text), d = dur(f); cues.push([...cue, +t.toFixed(2)]); add(f, d); };
   add(chime(), 2.4); pause(0.6);
-  ep.segs.forEach((seg, si) => {
-    if (si) { pause(GAP.seg); add(chime(), 2.4); pause(0.5); say('co', seg.t + '.', [si, -1, 3]); pause(GAP.title); }
-    seg.lines.forEach((line, li) => {
-      if (typeof line === 'string') { say('host', line, [si, li, 0]); pause(GAP.line); return; }
-      say('co', line.q, [si, li, 1]); pause(GAP.think);
-      say('host', line.a, [si, li, 2]); pause(GAP.line);
-    });
-  });
+  for (const [si, seg] of ep.segs.entries()) {
+    if (si) { pause(GAP.seg); add(chime(), 2.4); pause(0.5); await say('co', seg.t + '.', [si, -1, 3]); pause(GAP.title); }
+    for (const [li, line] of seg.lines.entries()) {
+      if (typeof line === 'string') { await say('host', line, [si, li, 0]); pause(GAP.line); continue; }
+      await say('co', line.q, [si, li, 1]); pause(GAP.think);
+      await say('host', line.a, [si, li, 2]); pause(GAP.line);
+    }
+  }
   pause(1.5); add(chime(), 2.4); pause(2.5);
   const list = tmp('txt'), wav = tmp('wav'), mp3 = path.join(ROOT, 'audio', `bedtime-${ep.id}.mp3`);
   fs.writeFileSync(list, parts.map(f => `file '${f}'`).join('\n'));
   ff(['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', wav]);
-  ff(['-i', wav, '-af', 'loudnorm=I=-20:TP=-2:LRA=7', '-ar', String(RATE), '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '48k',
+  ff(['-i', wav, '-af', 'loudnorm=I=-20:TP=-2:LRA=7', '-ar', String(RATE), '-ac', '1', '-c:a', 'libmp3lame', '-b:a', '56k',
     '-metadata', `title=Bedtime Databases: ${ep.night}, ${ep.title}`, '-metadata', 'album=Bedtime Databases (CIS*3530)', mp3]);
   TIMES[ep.id] = { dur: +dur(mp3).toFixed(1), cues };
   console.log(`${ep.id}: ${(TIMES[ep.id].dur / 60).toFixed(1)} min, ${cues.length} cues, ${(fs.statSync(mp3).size / 1048576).toFixed(1)} MB`);
   fs.writeFileSync(timesFile, '/* generated by tools/make-podcast.js: [segment, line (-1 = title), part (0 line, 1 question, 2 answer, 3 title), start s] */\n' +
     'App.PODCAST_TIMES = ' + JSON.stringify(TIMES) + ';\n');
-});
+}
 fs.rmSync(TMP, { recursive: true, force: true });
+})().catch(e => { console.error(e); process.exit(1); });

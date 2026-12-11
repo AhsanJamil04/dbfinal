@@ -5,12 +5,21 @@
   const ok = !!(synth && typeof SpeechSynthesisUtterance !== 'undefined');
   let voice = null, gen = 0, keep = null;
 
+  /* rank the browser's voices: neural / premium / Google first, novelty voices last */
+  const JUNK = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Fred|Good News|Jester|Junior|Organ|Superstar|Ralph|Trinoids|Whisper|Zarvox|Grandma|Grandpa|Rocko|Kathy/i;
+  function score(v) {
+    const n = v.name; let s = 0;
+    if (/Natural|Neural|Online/i.test(n)) s += 50; if (/Premium/i.test(n)) s += 45; if (/Enhanced/i.test(n)) s += 35;
+    if (/Google US English/i.test(n)) s += 30; else if (/Google UK English Female/i.test(n)) s += 26; else if (/Google/i.test(n)) s += 20;
+    if (/Ava|Zoe|Evan|Allison|Samantha|Aria|Jenny|Guy|Emma|Andrew|Serena|Daniel|Karen|Moira/i.test(n)) s += 8;
+    if (/en[-_]US/i.test(v.lang)) s += 5; else if (/en[-_](GB|AU|CA|IE)/i.test(v.lang)) s += 3;
+    if (JUNK.test(n)) s -= 60; return s;
+  }
   function pickVoice() {
     if (!ok) return;
     const vs = synth.getVoices(); if (!vs.length) return;
     const en = vs.filter(v => /^en[-_]/i.test(v.lang));
-    const pref = /Natural|Neural|Premium|Enhanced|Samantha|Google US English|Aria|Jenny|Guy|Ava|Allison|Daniel|Karen|Moira/i;
-    voice = en.find(v => /en[-_]US/i.test(v.lang) && pref.test(v.name)) || en.find(v => pref.test(v.name)) || en.find(v => /en[-_]US/i.test(v.lang)) || en[0] || vs[0];
+    voice = (en.length ? en : vs).slice().sort((a, b) => score(b) - score(a))[0];
   }
   if (ok) { pickVoice(); synth.addEventListener ? synth.addEventListener('voiceschanged', pickVoice) : (synth.onvoiceschanged = pickVoice); }
 
@@ -45,38 +54,71 @@
   }
 
   const rate = () => +S.get('vrate', 1) || 1;
-  /* speak chunks in order; resolves 'done' or 'stopped' */
-  function play(chunks, o) {
-    o = o || {}; const my = ++gen; if (ok) synth.cancel();
-    return new Promise(res => {
-      let i = o.from || 0;
-      const nextChunk = () => {
+  /* recorded narration (js/lesson-audio.js): one MP3 per lesson, [start, end] of each sentence per scene */
+  const au = typeof Audio !== 'undefined' ? new Audio() : null; if (au) au.preload = 'auto';
+  let tick = null;
+  const recorded = o => { const t = o && o.track && (App.LESSON_AUDIO || {})[o.track.lesson]; return au && t && t.cues[o.track.scene] ? t : null; };
+  function playRecorded(t, o, my, res, fallback) {
+    const cues = t.cues[o.track.scene]; let k = Math.min(o.from || 0, cues.length - 1);
+    const src = new URL(t.src, location.href).href;
+    const fail = () => { if (my === gen) fallback(); };
+    const start = () => {
+      if (my !== gen) return res('stopped');
+      if (App.Podcast && App.Podcast.audio && !App.Podcast.audio.paused) App.Podcast.audio.pause();
+      try { au.currentTime = cues[k][0]; } catch (e) { return fail(); }
+      au.playbackRate = rate(); au.preservesPitch = true;
+      o.onchunk && o.onchunk(k);
+      au.play().then(() => {
+        clearInterval(tick);
+        tick = setInterval(() => {
+          if (my !== gen) { clearInterval(tick); return res('stopped'); }
+          while (k < cues.length - 1 && au.currentTime >= cues[k + 1][0] - 0.05) { k++; o.onchunk && o.onchunk(k); }
+          if (au.ended || au.currentTime >= cues[cues.length - 1][1] - 0.02) { clearInterval(tick); au.pause(); res('done'); }
+        }, 60);
+      }).catch(fail);
+    };
+    if (au.src === src && au.readyState >= 1) return start();
+    au.addEventListener('loadedmetadata', start, { once: true });
+    au.addEventListener('error', fail, { once: true });
+    au.src = src; au.load();
+  }
+  /* browser speech: speak chunks in order */
+  function speech(chunks, o, my, res) {
+    let i = o.from || 0;
+    const nextChunk = () => {
+      if (my !== gen) return res('stopped');
+      if (i >= chunks.length) return res('done');
+      const k = i++; o.onchunk && o.onchunk(k);
+      const parts = pieces(chunks[k]);
+      if (!ok || o.silent) {
+        const words = String(chunks[k]).split(/\s+/).length;
+        setTimeout(() => nextChunk(), Math.max(1400, words * 400 / rate()));
+        return;
+      }
+      let p = 0;
+      const say = () => {
         if (my !== gen) return res('stopped');
-        if (i >= chunks.length) return res('done');
-        const k = i++; o.onchunk && o.onchunk(k);
-        const parts = pieces(chunks[k]);
-        if (!ok || o.silent) {
-          const words = String(chunks[k]).split(/\s+/).length;
-          setTimeout(() => nextChunk(), Math.max(1400, words * 400 / rate()));
-          return;
-        }
-        let p = 0;
-        const say = () => {
-          if (my !== gen) return res('stopped');
-          if (p >= parts.length) return nextChunk();
-          const u = new SpeechSynthesisUtterance(parts[p++]); keep = u;
-          if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-US'; u.rate = rate(); u.pitch = 1;
-          u.onend = say; u.onerror = () => { if (my !== gen) res('stopped'); else say(); };
-          synth.speak(u);
-        };
-        say();
+        if (p >= parts.length) return nextChunk();
+        const u = new SpeechSynthesisUtterance(parts[p++]); keep = u;
+        if (voice) u.voice = voice; u.lang = voice ? voice.lang : 'en-US'; u.rate = rate(); u.pitch = 1;
+        u.onend = say; u.onerror = () => { if (my !== gen) res('stopped'); else say(); };
+        synth.speak(u);
       };
-      nextChunk();
+      say();
+    };
+    nextChunk();
+  }
+  /* play chunks in order (recorded audio when o.track names a recorded lesson scene); resolves 'done' or 'stopped' */
+  function play(chunks, o) {
+    o = o || {}; const my = ++gen; if (ok) synth.cancel(); if (au) au.pause(); clearInterval(tick);
+    return new Promise(res => {
+      const t = !o.silent && recorded(o);
+      if (t) playRecorded(t, o, my, res, () => speech(chunks, o, my, res)); else speech(chunks, o, my, res);
     });
   }
-  function stop() { gen++; if (ok) synth.cancel(); }
+  function stop() { gen++; if (ok) synth.cancel(); if (au) au.pause(); clearInterval(tick); }
 
-  App.Voice = { ok, play, stop, speakable, sentences, rate, setRate: r => S.set('vrate', r) };
+  App.Voice = { ok, play, stop, speakable, sentences, rate, setRate: r => S.set('vrate', r), has: id => !!(au && (App.LESSON_AUDIO || {})[id]) };
 
   /* ---------- Listen: read a chapter section aloud ---------- */
   const SKIP = '.lab,.q,.stepper,.match,table,pre,.qz,.chips,.sechead,.lessonCard,.player,.svgbox,.tabs,.refs';

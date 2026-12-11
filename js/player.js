@@ -116,7 +116,7 @@
         <button class="btn sm" data-p="restart" aria-label="Restart the lesson" title="Restart">⟲</button>
         <span class="pcount"></span><span class="pgap"></span>
         <label class="psel">Speed <select data-p="rate" aria-label="Narration speed">${rates.map(x => `<option value="${x}" ${x === r ? 'selected' : ''}>${x}×</option>`).join('')}</select></label>
-        <button class="btn sm" data-p="voice" ${V.ok ? '' : 'disabled title="This browser has no speech voices: captions only"'}></button>
+        <button class="btn sm" data-p="voice" ${V.ok || V.has(id) ? '' : 'disabled title="This browser has no speech voices: captions only"'}></button>
         <button class="btn sm" data-p="cc" aria-label="Captions" title="Captions">CC</button>
         <button class="btn sm" data-p="fs" aria-label="Full screen" title="Full screen">⛶</button>
       </div></div>`;
@@ -129,7 +129,7 @@
     const frame = $('.pframe', el), cap = $('.pcap', el), fill = $('.pfill', el), cnt = $('.pcount', el), stl = $('.pst', el), tog = $('[data-tog]', el), vbtn = $('[data-p=voice]', el);
     let sc = 0, ck = -1, playing = false, tok = 0, timer = null, waiting = false, sceneDone = false, narrated = false, ended = false, started = false;
     const answered = new Set();
-    const muted = () => !V.ok || S.get('vmute', false);
+    const muted = () => !(V.ok || V.has(l.id)) || S.get('vmute', false);
     const setVoice = () => { vbtn.textContent = muted() ? '🔇 Captions only' : '🔊 Voice'; vbtn.setAttribute('aria-pressed', String(!muted())); };
     const setBtn = () => { tog.textContent = playing ? '❚❚ Pause' : (ended ? '⟲ Replay' : '▶ Play'); tog.setAttribute('aria-label', playing ? 'Pause' : 'Play'); el.classList.toggle('playing', playing); el.classList.toggle('started', started); };
     function progress() { const n = l.scenes.length, len = l.scenes[sc].say.length; fill.style.width = ended ? '100%' : (100 * (sc + (sceneDone ? 1 : Math.max(0, ck + 1) / len)) / n) + '%'; }
@@ -161,7 +161,7 @@
       current = api; started = true;
       const my = ++tok; playing = true; waiting = false; setBtn();
       const s = l.scenes[sc];
-      V.play(s.say, { from: Math.max(0, ck), silent: muted(), onchunk: k => { if (my === tok && el.isConnected) onChunk(k); } })
+      V.play(s.say, { from: Math.max(0, ck), silent: muted(), track: { lesson: l.id, scene: sc }, onchunk: k => { if (my === tok && el.isConnected) onChunk(k); } })
         .then(r => { if (my === tok && r === 'done' && el.isConnected) finishScene(); });
     }
     function halt() { tok++; V.stop(); clearTimeout(timer); }
@@ -237,7 +237,7 @@
       let cur = pend ? pend[1] : S.get('lcur', lessons()[0] && lessons()[0].id); if (!byId(cur)) cur = lessons()[0].id; S.set('lcur', cur);
       const n = Object.keys(S.map('lw')).filter(byId).length;
       return `<div class="crumb">Study tool · ${lessons().length} narrated lessons · about ${totalMins()} minutes · ${n} watched</div><h1>Video lessons</h1>
-        <p class="lede">A narrated, animated walkthrough of every chapter, like a short lecture video. Each picture builds up as the narrator explains it, and the lesson pauses for a quick question now and then. Narration uses your browser's built-in voice; turn on captions-only mode to read silently.</p>
+        <p class="lede">A narrated, animated walkthrough of every chapter, like a short lecture video. Each picture builds up as the narrator explains it, and the lesson pauses for a quick question now and then. The narration is recorded with a natural-sounding voice (it falls back to your browser's voice only if the recording can't load); turn on captions-only mode to read silently.</p>
         <div class="lgrid"><div class="llist" role="list">${listHTML(cur)}</div><div class="lmain" data-lmain>${playerHTML(cur)}</div></div>
         <p class="refs">Keyboard: Space plays or pauses, ← and → change scene. Every chapter page also opens with its lesson.</p>`;
     },
