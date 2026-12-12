@@ -667,3 +667,25 @@ html.podnight{overflow:hidden}
 .off-big{font:800 22px/1.2 'Inter Tight',sans-serif;letter-spacing:-.01em}
 .off-st .btn{min-height:46px}
 .off-steps{padding-left:1.3em}.off-steps li{margin:0 0 10px}
+
+/* quick revise: the 5-minute box at the top of each topic */
+details.qr{border:1px solid var(--line);border-left:5px solid var(--g2);border-radius:12px;background:var(--panel);margin:4px 0 18px}
+details.qr>summary{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:12px 16px;cursor:pointer;list-style:none;min-height:48px}
+details.qr>summary::-webkit-details-marker{display:none}
+.qr-t{font:700 17px/1.25 'Inter Tight',Inter,sans-serif;letter-spacing:-.01em}
+.qr-x{margin-left:auto;font-size:13px;color:var(--mute)}
+.tag.qr-done{background:var(--oksoft);color:var(--ok)}
+.qr-in{padding:0 16px 12px}
+.qr-big{font-size:17px;line-height:1.5;margin:0 0 6px;padding:10px 14px;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.qr-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 22px}
+.qr h4{margin:14px 0 6px}
+.qr h4 small{font-weight:400;letter-spacing:0}
+.qr-traps li::marker{color:var(--coral)}
+.qr-checks{display:grid;gap:6px;margin:0 0 12px}
+details.qr-q{border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+details.qr-q>summary{padding:9px 12px;cursor:pointer;font-weight:600;min-height:40px}
+details.qr-q[open]>summary{border-bottom:1px dashed var(--line)}
+details.qr-q p{margin:0;padding:9px 12px}
+details.qr-q p::before{content:"Answer: ";font-weight:700;color:var(--ok)}
+.qr-hook{background:var(--ambersoft);border-radius:8px;padding:9px 14px;margin:0 0 12px}
+@media (max-width:720px){.qr-grid{grid-template-columns:1fr}.qr-in{padding:0 12px 12px}details.qr>summary{padding:12px}}
