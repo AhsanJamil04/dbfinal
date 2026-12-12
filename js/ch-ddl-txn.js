@@ -250,7 +250,7 @@ $$;</pre>
   App.chapter({
     id: 'txn', title: 'Transactions, concurrency and two-phase locking', short: 'Transactions', week: 'Weeks 10-11',
     refs: 'W10_TransactionM.pdf · W11_TransactionM_Continued.pdf · Worksheets 10-11 · Quizzes 9-10 · Elmasri & Navathe 7e Ch. 20 (20.1-20.5), 21.1',
-    intro: 'The review lecture called transactions <b>very important</b>. Expect to: explain ACID, name the concurrency problem in a schedule, compute final values, decide (conflict) serializability with a precedence graph, list equivalent serial schedules, and trace two-phase locking (who waits, which value is read).',
+    intro: 'The review lecture called transactions <b>very important</b>. Expect to: explain ACID, name the concurrency problem in a schedule, compute final values, decide (conflict) serializability with a precedence graph, list equivalent serial schedules, and trace two-phase locking (who waits, which value is read). For the car or a walk, there is a <a href="#podcast" data-goto="podcast|pod-txn">half-hour podcast episode on transactions</a>.',
     sections: [
       { id: 'basics', t: 'What is a transaction? COMMIT and ROLLBACK', h: () => `
         ${D('Transaction', 'A logical unit of work: a sequence of one or more database operations (read(X), write(X)) that must be executed entirely or not at all. Changes are not permanent until COMMIT.', 'W10 p.7-18')}

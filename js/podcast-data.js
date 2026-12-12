@@ -341,5 +341,154 @@ App.PODCAST = [
         "Let the diagram fade. Let the shapes go soft. There's nothing more to do tonight.",
         "Good night, and good luck on Sunday."] }
     ]
+  },
+  {
+    id: 'txn', night: 'Bonus', tag: 'for the drive', title: 'Transactions, for the drive',
+    pace: { speed: 1.05, gap: { line: 0.75, think: 5 } }, // a touch quicker than the bedtime episodes: it's for listening while awake
+    blurb: 'About half an hour on one topic, for listening in the car: transactions and ACID, the four concurrency problems with numbers, conflicts and precedence graphs, locks, two-phase locking, strict 2PL, deadlock, and how recovery uses the log. With quick questions to answer out loud.',
+    segs: [
+      { t: 'Buckle up', lines: [
+        "Hi, and welcome to a bonus episode of Bedtime Databases. This one isn't for bed. It's for the car: about half an hour on one topic, transactions.",
+        "The review lecture called transactions very important, and the exam asks the same few things every time: name the problem in a schedule, work out the final value, decide whether it's serializable, and trace two-phase locking. By the time you park, you'll have heard each one worked through.",
+        "Keep your eyes on the road. There's nothing to look at, and nothing to write down. When my co-host asks a question, answer it out loud. The car is the best place to talk to yourself. And if the traffic needs your attention, let a bit go by. Every key idea comes round again before the end.",
+        "Let's go."] },
+      { t: 'What a transaction is', lines: [
+        "A transaction is a logical unit of work. It's a sequence of database operations, reads and writes, that must happen completely, or not at all.",
+        "The classic example is a bank transfer: move fifty dollars from account A to account B. That's really six steps. Read A, subtract fifty, write A. Read B, add fifty, write B. If the system stops after writing A, and before writing B, fifty dollars has simply vanished. Making it a transaction stops that from happening.",
+        "Two words mean something precise in this course. Read X copies the data item X from the database into a variable in the program. Write X copies the variable back. But write X only changes the copy in a buffer, in memory. The page reaches the disk later.",
+        "A transaction ends in one of two ways. COMMIT makes its changes permanent. ROLLBACK undoes them, as if the transaction had never run. In PostgreSQL you wrap the work in BEGIN and COMMIT. Outside of that, each statement commits on its own.",
+        { q: "Quick question. A transaction has written X, but hasn't committed yet. Can it still be rolled back?", a: "Yes. Writing X changed the value, but the change isn't permanent, and isn't necessarily on disk, until COMMIT. Until then, ROLLBACK can undo it." }] },
+      { t: 'ACID, one letter at a time', lines: [
+        "A good transaction has four properties, and their initials spell ACID.",
+        "A is for atomicity: all or nothing. If the transfer fails halfway, the fifty dollars taken out of A is put back. The recovery manager guarantees it, using undo.",
+        "C is for consistency. A correct transaction takes the database from one consistent state to another. If account A has one thousand, and B has two thousand, the total is three thousand before the transfer, and still three thousand after it. Consistency is the programmer's job, helped by integrity constraints.",
+        "I is for isolation. Transactions running at the same time don't interfere with each other. The result is as if they ran one after another. Concurrency control provides it, usually with locking, and two-phase locking in particular.",
+        "D is for durability. Once a transaction commits, its changes survive any later failure, even a crash one second later. The recovery manager provides that too, using the log and redo.",
+        "So: atomicity and durability come from recovery. Isolation comes from concurrency control. And consistency comes from correct programs.",
+        { q: "Quick question. A transaction sets X from three to four, and commits. The system crashes right afterwards. After recovery, what must X be, and which property says so?", a: "X must be four. That's durability. A committed change has to survive the crash, so recovery redoes it from the log if it hadn't reached the disk." }] },
+      { t: 'Why interleave at all', lines: [
+        "If transactions always ran one at a time, in a serial execution, none of the trouble in this episode could happen. But that's slow. While one transaction waits for the disk, another could be working. So the database interleaves them: a few steps of T1, then a few of T2, then back to T1.",
+        "Without control, interleaving goes wrong in four classic ways: the lost update, the dirty read, the unrepeatable read, and the phantom. We'll take them one at a time, with numbers, because the exam asks for final values.",
+        "Here's the trick for all of them. Keep the value in the database apart from each transaction's own local copy. A transaction calculates with its copy, and only changes the database when it writes."] },
+      { t: 'The lost update', lines: [
+        "The lost update. This one is from the week eleven slides. X starts at one hundred.",
+        "T2 reads X. Its local copy is one hundred.",
+        "Then T1 reads X. Its local copy is also one hundred.",
+        "T2 adds one hundred and twenty to its copy, making two hundred and twenty. T1 subtracts fifty from its copy, making fifty.",
+        "Now T2 writes. The database holds two hundred and twenty.",
+        "Then T1 writes. The database holds fifty.",
+        "Final X: fifty. But if they had run one after the other, in either order, you'd get one hundred, plus one hundred and twenty, minus fifty. That's one hundred and seventy. T2's update has been lost, overwritten by a write that was based on a stale value.",
+        "The pattern to listen for: two transactions read the same item, and then both write it, without either one seeing the other's change. That's a write, write conflict.",
+        { q: "Quick question. Two transactions both read X, then both write X. Whose update survives?", a: "Only the one written last. It was calculated from the old value, so the other update is lost." }] },
+      { t: 'The dirty read', lines: [
+        "The dirty read. Again, X starts at one hundred.",
+        "T2 reads X, adds one hundred and twenty, and writes two hundred and twenty. But T2 hasn't committed.",
+        "T1 now reads X, and sees two hundred and twenty. It subtracts fifty, so its copy is one hundred and seventy.",
+        "Then T2 fails, and rolls back. X goes back to one hundred, as if T2 never ran.",
+        "Finally T1 writes its one hundred and seventy, and commits.",
+        "Final X: one hundred and seventy. But T2 never happened, so the right answer is one hundred minus fifty, which is fifty. T1 used a value that never officially existed. That's a dirty read: reading data written by a transaction that hasn't committed, and later rolls back. A write, then a read by another transaction, before the commit.",
+        "There's a second bad outcome to know. If T1 had read the dirty value, and T2 rolled back while T1 was still running, T1 would have to be rolled back as well. One rollback forcing another is called a cascading rollback. Keep that phrase handy. It comes back with strict locking."] },
+      { t: 'Unrepeatable reads and phantoms', lines: [
+        "The unrepeatable read. This time the item is called A, and it starts at five.",
+        "T2 reads A, and gets five. Meanwhile T1 sets A to ten, and writes it. Then T2 reads A a second time, and gets ten.",
+        "Same transaction, same item, two different answers. Nothing was calculated wrongly, but T2 can't trust what it read. That's a read, then a write by someone else, then the same read again.",
+        "The phantom is the same idea, but with rows. T1 runs a query, say, all the employees in department five. T2 inserts a new employee into department five, and commits. T1 runs the same query again, and a row appears that wasn't there before. That new row is the phantom. Rows that disappear because of a delete count too.",
+        { q: "Quick question. Name the problem. T1 reads a value that T2 wrote, and then T2 rolls back.", a: "A dirty read. T1 used a value that never officially existed." }] },
+      { t: 'Schedules and serializability', lines: [
+        "Now the formal side. A schedule is an ordering of the operations of several transactions. Each transaction's own operations stay in their own order, but they can be interleaved with the others.",
+        "A serial schedule runs each transaction completely before the next one starts. It's always correct, but there's no concurrency.",
+        "A serializable schedule is interleaved, but equivalent to some serial schedule. It has the same effect as running them one at a time, in some order. That's the goal: the speed of interleaving, with the correctness of serial.",
+        "Watch the wording on the exam. Serializable doesn't mean serial. It means equivalent to a serial one."] },
+      { t: 'Conflicts', lines: [
+        "To test serializability, this course uses conflicts. Two operations conflict when all three of these hold.",
+        "One: they belong to different transactions. Two: they access the same data item. Three: at least one of them is a write.",
+        "That gives three kinds of conflict. Read, then write. Write, then read. And write, then write. Two reads never conflict, because swapping them changes nothing.",
+        { q: "Quick question. T1 writes X, and later T1 reads X. Is that a conflict?", a: "No. Both operations belong to the same transaction, and a conflict needs two different transactions." },
+        { q: "And this one. T1 reads X, then T2 writes Y. Conflict?", a: "No. They touch different items, X and Y." }] },
+      { t: 'The precedence graph', lines: [
+        "Here's the test, in three steps. Step one: draw one node for each transaction.",
+        "Step two: for every conflicting pair, draw an arrow from the transaction whose operation came first, to the one whose operation came second.",
+        "Step three: look for a cycle. If there's a cycle, the schedule is not conflict serializable. If there's no cycle, it is, and any order that follows the arrows is an equivalent serial schedule.",
+        "Let's do the smallest one with a cycle. It's one you already know. T1 reads X. T2 reads X. T1 writes X. T2 writes X.",
+        "Find the conflicts. T1's read of X comes before T2's write of X. Different transactions, same item, one write. Arrow from T1 to T2.",
+        "T2's read of X comes before T1's write of X. Arrow from T2 to T1.",
+        "That's already a cycle: T1 to T2, and T2 back to T1. Not serializable. And notice, this is exactly the lost update pattern. Both read, then both write. In the graph, a lost update shows up as a cycle."] },
+      { t: 'One from Worksheet 11', lines: [
+        "Now one with three transactions, from Worksheet 11. I'll read it slowly. There are only three items: A, B and C.",
+        "T1 reads A. T2 reads B. T3 reads B. T1 writes A. T2 reads C. T2 reads B again. T2 writes B. And T1 writes C.",
+        "Take the items one at a time. That's the safest method on paper too.",
+        "Item A. Only T1 touches A, so there are no conflicts.",
+        "Item B. T2 and T3 both read B, and reads don't conflict. But then T2 writes B, and T3's read came before that write. Read, then write, by different transactions. Arrow from T3 to T2. T2's own read of B doesn't count, because it's the same transaction.",
+        "Item C. T2 reads C, and later T1 writes C. Arrow from T2 to T1.",
+        "So the arrows are T3 to T2, and T2 to T1. No cycle. The schedule is conflict serializable, and following the arrows gives exactly one serial order: T3, then T2, then T1.",
+        { q: "Quick question. Suppose a graph has just two arrows: T1 to T2, and T3 to T2. Which serial orders are equivalent?", a: "Two of them. T1, T3, T2, and T3, T1, T2. T2 has to come last, and T1 and T3 can go in either order. That was Quiz 10, question three." }] },
+      { t: 'Locks', lines: [
+        "So how does a real database keep its schedules serializable? Usually with locks. A transaction has to lock an item before it uses it.",
+        "A binary lock lets only one transaction hold it, even just to read. That's too strict, so real systems use two modes. A shared lock, also called a read lock, is for reading. Many transactions can hold a shared lock on the same item at once, because reading together is harmless.",
+        "An exclusive lock, also called a write lock, is for writing. Only one transaction can hold it, and while it does, nobody else can hold any lock on that item.",
+        "The compatibility rule fits in one sentence. Shared with shared is fine. Anything involving exclusive has to wait.",
+        { q: "Quick question. T1 holds a shared lock on X. T2 asks for a shared lock on X, and then T3 asks for an exclusive lock on X. What happens to each?", a: "T2 gets its shared lock straight away. T3 has to wait until both shared locks are released, because an exclusive lock can't share with anyone." }] },
+      { t: 'Quiz 10, by ear', lines: [
+        "Let's trace locking the way Quiz 10 did. X starts at one hundred.",
+        "T1 takes a write lock on X, and reads X: one hundred.",
+        "Now T2 asks for a write lock on X. T1 holds an exclusive lock, so T2 has to wait.",
+        "T1 adds twenty, writes one hundred and twenty, commits, and unlocks X.",
+        "Now T2's request is granted. T2 reads X, and sees one hundred and twenty, the committed value. It subtracts ten, writes one hundred and ten, commits, and unlocks.",
+        "Final X: one hundred and ten. That's exactly what T1 followed by T2 would give. The wait forced T2 to see T1's result, so the lost update couldn't happen.",
+        { q: "Quick question. In that trace, which value of X did T2 read, and why not one hundred?", a: "One hundred and twenty. T2 had to wait for the lock, so it couldn't read X until T1 had written, committed and unlocked." }] },
+      { t: 'Two-phase locking', lines: [
+        "Locks alone don't guarantee serializability. If a transaction unlocks an item too early, another transaction can slip in between its steps. So there's a protocol: two-phase locking, or 2PL.",
+        "A transaction follows 2PL if all of its locking operations come before its first unlock. That splits it into two phases.",
+        "The growing phase: it acquires locks, and may upgrade a read lock to a write lock, but it releases nothing.",
+        "The shrinking phase: it releases locks, and may downgrade a write lock to a read lock, but it acquires nothing new.",
+        "Once you've unlocked anything, you can never lock again. That's the whole rule.",
+        "And the payoff: if every transaction follows 2PL, every schedule they produce is conflict serializable. Guaranteed.",
+        "To check it on the exam, look at each transaction on its own, and find its first unlock. If any lock request, read or write, comes after that point, the transaction is not two-phase."] },
+      { t: 'A schedule that breaks the rule', lines: [
+        "Here's the textbook example, figure twenty-one point three. X is twenty, and Y is thirty.",
+        "T1 read-locks Y, reads Y, and unlocks Y. Then, later, T1 write-locks X, reads X, sets X to X plus Y, and writes it.",
+        "T1 unlocked Y, and then asked for a new lock on X. A lock after an unlock, so T1 does not follow 2PL. T2 does the same thing the other way round: it unlocks X, then locks Y.",
+        "The result shows why that matters. In the textbook's interleaving, T2 slips in between T1's unlock and T1's next lock. T2 sets Y to X plus Y, which is fifty. Then T1 finishes, and sets X to twenty plus thirty, also fifty. So X is fifty, and Y is fifty.",
+        "Now run them serially. T1 then T2 gives X fifty, and Y eighty. T2 then T1 gives Y fifty, and X seventy. Fifty and fifty matches neither, so the schedule is not serializable.",
+        "The fix is small. T1 takes its write lock on X before it unlocks Y. Now every lock comes before the first unlock, T2 can't slip in, and the result is serializable."] },
+      { t: 'Strict two-phase locking', lines: [
+        "Plain 2PL still has a weakness. In its shrinking phase, a transaction might release a write lock before it commits. Another transaction could then read that value, and if the first one later rolls back, we're back to a dirty read, and a cascading rollback.",
+        "Strict two-phase locking fixes that. A transaction holds all of its exclusive locks until it commits or aborts. Nobody can read what it wrote until it's final.",
+        "Take the dirty read from earlier, with X at one hundred. Under strict locking, T2 write-locks X, and writes two hundred and twenty. T1 asks for a lock on X, and has to wait. T2 rolls back, so X returns to one hundred, and only then is the lock released. T1 reads one hundred, and writes fifty. The right answer.",
+        "So: 2PL guarantees serializability. Strict 2PL also prevents dirty reads and cascading rollbacks. That's why most database systems use strict 2PL."] },
+      { t: 'Deadlock', lines: [
+        "There's one thing two-phase locking does not prevent: deadlock.",
+        "Again, X is twenty and Y is thirty. T1 read-locks Y, and reads it. T2 read-locks X, and reads it. Now T1 asks for a write lock on X, and waits, because T2 holds X. Then T2 asks for a write lock on Y, and waits, because T1 holds Y.",
+        "Each one is waiting for the other, so neither can ever continue. And both of them followed 2PL perfectly.",
+        "The database spots this with a wait-for graph. An arrow from T1 to T2 means T1 is waiting for T2. A deadlock is a cycle in that graph.",
+        "The cure: the system detects the cycle, chooses a victim, and aborts it. The victim's locks are released, the other transaction finishes, and the victim is restarted later.",
+        "Don't mix up the two graphs. A cycle in the precedence graph means not serializable. A cycle in the wait-for graph means deadlock.",
+        { q: "Quick question. Two transactions both follow two-phase locking. Can they still deadlock?", a: "Yes. 2PL guarantees serializability, not freedom from deadlock. The system has to detect the deadlock, and abort a victim." }] },
+      { t: 'When the system crashes', lines: [
+        "Last piece: the other half of ACID. Atomicity and durability come from recovery, and recovery runs on the log.",
+        "The log is a file the database appends to as transactions run. A start record when a transaction begins. For every write, a record with the item, its old value, and its new value. And a commit record when it commits.",
+        "The golden rule is write-ahead logging, WAL. The log record must reach stable storage before the changed data page does. Then, whatever crashes, the log has what's needed.",
+        "After a system crash, the database reads the log. Committed transactions are redone, using the new values, because of durability. Transactions with no commit record are undone, using the old values, because of atomicity.",
+        "Here's the exam version. The log shows: start T1. T1 changes X from twenty to thirty. Commit T1. Start T2. T2 changes Y from fifty to seventy. Then the crash.",
+        { q: "What does recovery do with T1 and T2, and what are X and Y afterwards?", a: "T1 committed, so it's redone: X is thirty. T2 never committed, so it's undone: Y goes back to fifty." },
+        "One more word: checkpoint. At a checkpoint, the database forces its buffered changes to disk and notes it in the log, so after a crash it only has to look at the log after the last checkpoint. And remember, the log fixes a crash, but a damaged disk needs a backup."] },
+      { t: 'How to answer each question', lines: [
+        "Let's put it together, as a method for each kind of exam question.",
+        "Asked for the final value of a schedule? Track each transaction's local copy separately from the database value. Only a write changes the database. Then compare your answer with the serial orders.",
+        "Asked whether a schedule is serializable? Go item by item. List every conflicting pair: different transactions, same item, at least one write. Draw each arrow from whoever came first. A cycle means no. No cycle means yes, and the arrows give the serial order.",
+        "Asked to trace locking? At each request, ask whether anyone else holds a lock that clashes. Shared with shared is fine, and anything with exclusive waits. Then note which value gets read after the wait.",
+        "Asked whether a transaction follows 2PL? Find its first unlock. Any lock after that breaks the rule."] },
+      { t: 'Lightning round', lines: [
+        "Time for a lightning round. Answer out loud, as fast as you can.",
+        { q: "Do two reads of the same item, by different transactions, conflict?", a: "No. A conflict needs at least one write." },
+        { q: "T2 writes X, and later T1 reads X. Which way does the arrow go?", a: "From T2 to T1. The arrow starts at whoever came first." },
+        { q: "What does strict two-phase locking prevent that plain two-phase locking doesn't?", a: "Dirty reads and cascading rollbacks, because it holds write locks until commit or abort." },
+        { q: "What does a cycle in the wait-for graph mean?", a: "Deadlock. Abort a victim to break it." },
+        { q: "After a crash, what happens to a transaction with no commit record in the log?", a: "It's undone, using the old values in the log." }] },
+      { t: 'Pulling in', lines: [
+        "That's the whole topic, and you've now heard every kind of question worked through.",
+        "One last run, quickly. All or nothing, ending in commit or rollback. Four problems: lost update, dirty read, unrepeatable read, phantom. A conflict needs different transactions, the same item, and a write, and a cycle in the graph means not serializable. Every lock before the first unlock. Strict 2PL holds the write locks until commit. And a deadlock is broken by aborting a victim.",
+        "You know this. Drive safely, and good luck on Sunday."] }
+    ]
   }
 ];
