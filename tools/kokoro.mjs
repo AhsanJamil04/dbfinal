@@ -29,7 +29,7 @@ const SYM = [
   [/\bPKs\b/g, 'primary keys'], [/\bPK\b/g, 'primary key'], [/\bFKs\b/g, 'foreign keys'], [/\bFK\b/g, 'foreign key'], [/\bFDs\b/g, 'F Ds'], [/\bFD\b/g, 'F D'], [/\bMVDs?\b/g, m => m.length > 3 ? 'M V Ds' : 'M V D'],
   [/\b1NF\b/g, 'first normal form'], [/\b2NF\b/g, 'second normal form'], [/\b3NF\b/g, 'third normal form'], [/\b4NF\b/g, 'fourth normal form'], [/\bBCNF\b/g, 'B C N F'],
   [/\b2PL\b/g, 'two P L'], [/\bPostgreSQL\b/g, 'Postgres'], [/\bpsql\b/g, 'P S Q L'], [/\bSQL\b/g, 'S Q L'], [/\bWAL\b/g, 'wall'], [/\bAVG\b/g, 'average'],
-  [/\bDBMS\b/g, 'D B M S'], [/\bERD\b/g, 'E R D'], [/\bER\b/g, 'E R'], [/\bRA\b/g, 'relational algebra'], [/\bCIA\b|\bC I A\b/g, 'C I A'], [/\bDDL\b/g, 'D D L'], [/\bDML\b/g, 'D M L'], [/\bSSN\b/g, 'S S N'], [/\bID\b/g, 'I D'],
+  [/\bDBMS\b/g, 'D B M S'], [/\bERD\b/g, 'E R D'], [/\bER\b/g, 'E R'], [/\bRA\b/g, 'relational algebra'], [/\bCIA\b|\bC I A\b/g, 'C I A'], [/\bDDL\b/g, 'D D L'], [/\bDML\b/g, 'D M L'], [/\bSSN\b/g, 'S S N'], [/\bSIN\b/g, 'S I N'], [/\bsupervisee(s?)\b/gi, 'soo-per-vy-zee$1'], [/\bID\b/g, 'I D'],
   [/CIS ?\*?3530/g, 'C I S thirty-five thirty'], [/room 101/g, 'room one-oh-one'], [/\bROZH\b/g, 'Rozanski'], [/\bsno\b/g, 'S N O'], [/\bpno\b/g, 'P N O'], [/\bSP\b/g, 'S P'], [/\bQTY\b/g, 'quantity'],
   [/&/g, ' and '], [/[•▶◀▸✓✗⚠·]/g, ' '], [/"/g, '']
 ];

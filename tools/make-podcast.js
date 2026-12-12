@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Records the Bedtime Databases episodes from js/podcast-data.js with the Kokoro neural voices (tools/kokoro.mjs) and ffmpeg.
-   Usage: KOKORO_DIR=<folder with kokoro-js installed> node tools/make-podcast.js [thu fri sat]
+   Usage: KOKORO_DIR=<folder with kokoro-js installed> node tools/make-podcast.js [thu fri sat er]
    Writes audio/bedtime-<id>.mp3 and js/podcast-times.js (cue start times for the synced transcript). */
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -37,9 +37,9 @@ function chime() {
     '-ar', String(RATE), '-ac', '1', '-c:a', 'pcm_s16le', chimeFile]);
   return chimeFile;
 }
-async function speak(who, text) {
+async function speak(who, text, pace = 1) {
   const [v, speed] = VOICE[who], wav = tmp('wav');
-  K.writeWav(wav, await K.render(text, v, speed)); // render() applies the spoken forms (acronyms, symbols, attribute letters)
+  K.writeWav(wav, await K.render(text, v, speed * pace)); // render() applies the spoken forms (acronyms, symbols, attribute letters)
   return wav;
 }
 
@@ -53,16 +53,17 @@ fs.mkdirSync(path.join(ROOT, 'audio'), { recursive: true });
 K = await import('./kokoro.mjs');
 for (const ep of EPS.filter(e => !only.length || only.includes(e.id))) {
   const parts = [], cues = []; let t = 0;
+  const P = ep.pace || {}, G = { ...GAP, ...P.gap }; // an episode can be read slower, with longer pauses (the bonus sleep episode)
   const add = (f, d) => { parts.push(f); t += d === undefined ? dur(f) : d; };
   const pause = s => add(silence(s), s);
-  const say = async (who, text, cue) => { const f = await speak(who, text), d = dur(f); cues.push([...cue, +t.toFixed(2)]); add(f, d); };
+  const say = async (who, text, cue) => { const f = await speak(who, text, P.speed || 1), d = dur(f); cues.push([...cue, +t.toFixed(2)]); add(f, d); };
   add(chime(), 2.4); pause(0.6);
   for (const [si, seg] of ep.segs.entries()) {
-    if (si) { pause(GAP.seg); add(chime(), 2.4); pause(0.5); await say('co', seg.t + '.', [si, -1, 3]); pause(GAP.title); }
+    if (si) { pause(G.seg); add(chime(), 2.4); pause(0.5); await say('co', seg.t + '.', [si, -1, 3]); pause(G.title); }
     for (const [li, line] of seg.lines.entries()) {
-      if (typeof line === 'string') { await say('host', line, [si, li, 0]); pause(GAP.line); continue; }
-      await say('co', line.q, [si, li, 1]); pause(GAP.think);
-      await say('host', line.a, [si, li, 2]); pause(GAP.line);
+      if (typeof line === 'string') { await say('host', line, [si, li, 0]); pause(G.line); continue; }
+      await say('co', line.q, [si, li, 1]); pause(G.think);
+      await say('host', line.a, [si, li, 2]); pause(G.line);
     }
   }
   pause(1.5); add(chime(), 2.4); pause(2.5);

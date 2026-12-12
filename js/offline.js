@@ -56,7 +56,7 @@
       <p class="refs" style="margin:4px 0 10px">Pages, quizzes, drills and the SQL and algebra playgrounds: ${st.coreOk ? 'saved' : 'not saved'} · Recordings: ${st.audOk} of ${st.aud}${st.used ? ` · ${mb(st.used)} used on this device` : ''}</p>
       <div class="bar"><i id="offBar" style="width:${st.ready ? 100 : pct}%"></i></div>
       <p id="offMsg" class="refs" style="margin:8px 0 12px" aria-live="polite"></p>
-      <div class="row"><button class="btn ${st.ready ? '' : 'pri'}" id="offSave">${st.ready ? 'Update the offline copy' : '✈ Save everything for offline (about 40 MB)'}</button></div></div>`;
+      <div class="row"><button class="btn ${st.ready ? '' : 'pri'}" id="offSave">${st.ready ? 'Update the offline copy' : '✈ Save everything for offline (about 55 MB)'}</button></div></div>`;
   }
   async function draw() { const el = $('#offPanel'); if (el) el.innerHTML = panel(await status()); }
 

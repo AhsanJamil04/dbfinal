@@ -35,7 +35,7 @@
   App.chapter({
     id: 'er', title: 'Entity-Relationship modelling', short: 'ER model', week: 'Weeks 5-6',
     refs: 'Week6_ERModel.pdf · ERModel_continued_from_week6.pdf · Worksheets 6-7 · Assignment 1 Q1 · Quiz 5 · Exam Jam I · Elmasri & Navathe 7e Ch. 3 (ER), Ch. 9.1 (ER-to-relational mapping)',
-    intro: 'The exam asks you to <b>draw</b> an ER model from requirements, <b>convert</b> it to a relational schema, and go <b>backwards</b> from tables to ER (the review lecture flagged that last one as not covered in a worksheet, so practise it here). The course uses <b>Chen\'s notation</b>.',
+    intro: 'The exam asks you to <b>draw</b> an ER model from requirements, <b>convert</b> it to a relational schema, and go <b>backwards</b> from tables to ER (the review lecture flagged that last one as not covered in a worksheet, so practise it here). The course uses <b>Chen\'s notation</b>. To go over it at bedtime, there is a <a href="#podcast" data-goto="podcast|pod-er">slow bonus podcast episode on the ER model</a>.',
     sections: [
       { id: 'notation', t: 'Chen notation and attribute types', h: () => `
         <div class="svgbox">${App.ER.legendSVG()}</div>

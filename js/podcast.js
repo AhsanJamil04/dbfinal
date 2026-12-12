@@ -1,4 +1,4 @@
-/* podcast: Bedtime Databases, one recorded audio episode per night before the exam (Thursday to Saturday), with a synced transcript,
+/* podcast: Bedtime Databases, one recorded audio episode per night before the exam (Thursday to Saturday) plus a slower bonus on the ER model, with a synced transcript,
    chapters, a sleep timer, lock-screen controls and a dim night mode. Audio is in audio/bedtime-<id>.mp3. */
 (function () {
   const { $, $$, S, esc } = App;
@@ -117,7 +117,7 @@
         const d = (TIMES[ep.id] || {}).dur || 1, sh = on ? au.currentTime : p.done ? d : (p.t || 0);
         $('.bd-bar i', card).style.width = Math.min(100, 100 * sh / d) + '%';
       });
-      $('[data-pname]', ui.root).textContent = cur ? `${cur.night}: ${cur.title}` : 'Choose a night';
+      $('[data-pname]', ui.root).textContent = cur ? `${cur.night}: ${cur.title}` : 'Choose an episode';
       $('[data-prate]', ui.root).value = String(S.get('podrate', 1));
       if (!sleep) $('[data-psleep]', ui.root).value = 'off';
       if (cur && ui.shown !== cur.id) { ui.shown = cur.id; ui.ci = null; $('[data-ptx]', ui.root).innerHTML = transcript(cur); $('[data-pchs]', ui.root).innerHTML = chapters(cur); }
@@ -136,7 +136,7 @@
   }
   const chapters = ep => segStarts(ep).map((t, k) => `<button class="bd-ch" data-pch="${k}"><span>${clock(t)}</span>${esc(ep.segs[k].t)}</button>`).join('');
   function card(ep, isTonight) {
-    return `<div class="bd-card" id="pod-${ep.id}" data-ep="${ep.id}"><div class="bd-top"><span class="bd-night">${esc(ep.night)}</span>${isTonight ? '<span class="tag hot">tonight</span>' : ''}<span class="refs">${mins(ep) ? mins(ep) + ' min' : ''}</span></div>
+    return `<div class="bd-card" id="pod-${ep.id}" data-ep="${ep.id}"><div class="bd-top"><span class="bd-night">${esc(ep.night)}</span>${isTonight ? '<span class="tag hot">tonight</span>' : ''}${ep.tag ? `<span class="tag">${esc(ep.tag)}</span>` : ''}<span class="refs">${mins(ep) ? mins(ep) + ' min' : ''}</span></div>
       <h3>${esc(ep.title)}</h3><p>${esc(ep.blurb)}</p><p class="refs">${ep.segs.slice(1, -1).map(s => esc(s.t)).join(' · ')}</p>
       <div class="bd-bar"><i></i></div><div class="row"><button class="btn pri" data-epplay="${ep.id}">▶ Play</button><a class="btn sm" href="${src(ep)}" download="Bedtime Databases - ${esc(ep.night)}.mp3">Download MP3</a></div></div>`;
   }
@@ -146,8 +146,8 @@
     render: () => {
       const tn = tonight();
       return `<div class="crumb">Audio · one episode for each night before the exam</div><h1>Bedtime Databases</h1>
-      <p class="lede">Three calm audio episodes, one for each night before Sunday's exam, each going over that day's part of the study plan: Thursday is tables, algebra and SQL; Friday is design and transactions; Saturday is constraints, triggers, security and recovery, then the reminders that earn marks. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
-      ${tn ? '' : '<p class="panel">No episode tonight: it is exam day or later. All three are still here to replay.</p>'}
+      <p class="lede">Three calm audio episodes, one for each night before Sunday's exam, each going over that day's part of the study plan: Thursday is tables, algebra and SQL; Friday is design and transactions; Saturday is constraints, triggers, security and recovery, then the reminders that earn marks. There's also a slower bonus episode on just the ER model, read at a gentler pace for falling asleep to on any night. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
+      ${tn ? '' : '<p class="panel">No episode tonight: it is exam day or later. All the episodes are still here to replay.</p>'}
       <div class="bd-player" data-pplayer><div class="bd-now"><div><div class="refs" data-pseg></div><b data-pname></b></div><span class="refs" data-psl></span></div>
         <div class="bd-seek"><span data-pt>0:00</span><input type="range" min="0" max="1000" value="0" data-pseek aria-label="Position in episode"><span data-pd>-0:00</span></div>
         <div class="bd-ctl"><button class="btn" data-pprev aria-label="Previous part">⏮</button><button class="btn" data-pskip="-15" aria-label="Back 15 seconds">−15s</button><button class="btn pri bd-big" data-pplay aria-label="Play">▶</button><button class="btn" data-pskip="30" aria-label="Forward 30 seconds">+30s</button><button class="btn" data-pnext aria-label="Next part">⏭</button></div>
@@ -155,7 +155,7 @@
           <label>Sleep timer <select data-psleep><option value="off">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="45">45 min</option><option value="seg">End of this part</option><option value="ep">End of episode</option></select></label>
           <button class="btn sm" data-pnight>☾ Night mode</button></div></div>
       <div class="bd-grid">${EPS.map(ep => card(ep, tn && tn.id === ep.id && tn.date === ymd(new Date()))).join('')}</div>
-      <div class="bd-two"><div><h2>Transcript</h2><label class="refs bd-follow"><input type="checkbox" data-pfollow> Follow along as it plays</label><div class="bd-tx" data-ptx><p class="refs">Choose a night to see its transcript. Tap any line to jump there.</p></div></div>
+      <div class="bd-two"><div><h2>Transcript</h2><label class="refs bd-follow"><input type="checkbox" data-pfollow> Follow along as it plays</label><div class="bd-tx" data-ptx><p class="refs">Choose an episode to see its transcript. Tap any line to jump there.</p></div></div>
         <aside><h2>Parts</h2><div class="bd-chs" data-pchs></div><div class="panel"><h4>Listening tips</h4><ul class="tight"><li>Turn your screen brightness down, or use Night mode.</li><li>Use the sleep timer if you tend to drift off.</li><li>It remembers where you stopped, so you can finish tomorrow.</li><li>On a podcast app? Download the MP3.</li></ul></div></aside></div>
       <div class="bd-nightv" data-pnightv hidden><button class="bd-nx" data-pnightx aria-label="Leave night mode">×</button><div class="bd-nin"><div class="refs" data-pseg2></div><div class="bd-nl" data-nline></div><button class="bd-nb" data-pplay aria-label="Play">▶</button><div class="refs" data-nleft></div></div></div>`;
     },

@@ -220,5 +220,126 @@ App.PODCAST = [
         "Now the most useful thing you can do is sleep. Your memory gets stronger overnight. Breathe in slowly, and out. Let the tables and the arrows fade.",
         "Good luck tomorrow. Good night."] }
     ]
+  },
+  {
+    id: 'er', night: 'Bonus', tag: 'slow, for sleep', title: 'The ER model, slowly',
+    pace: { speed: 0.92, gap: { line: 1.5, title: 1.0, think: 8, seg: 2.4 } }, // read slower, with longer pauses, than the nightly episodes
+    blurb: 'A slower, calmer episode on one topic, for any night: Chen notation, the kinds of attribute, relationships, ratios and participation, weak entities, reading and drawing diagrams, the seven mapping steps, and going back from tables to a diagram. All in the university staff example from the slides.',
+    segs: [
+      { t: 'Settling in', lines: [
+        "Hello, and welcome to a bonus episode of Bedtime Databases. This one is different from the others. It covers just one topic, the entity relationship model, and it goes slowly, on purpose.",
+        "There's nothing to keep up with. The ideas come round more than once, in the same calm order, so if your mind wanders, it will find its way back. And if you fall asleep before the end, that's a good outcome. Your brain keeps sorting these ideas while you rest.",
+        "Let your shoulders drop. Let your breathing slow down a little. When my co-host asks a question, answer it quietly in your head, or just let it pass. Either is fine.",
+        "Let's begin with a small world."] },
+      { t: 'A small world on paper', lines: [
+        "Before a database has any tables, someone has to describe what it will hold. That description is the ER model: a picture of a small piece of the world, drawn before anyone decides on tables.",
+        "The picture is an ER diagram, and this course draws it in Chen notation. Rectangles, ovals, diamonds and lines. Just four shapes, and a few ways of doubling them or dashing them.",
+        "Tonight we'll stay in one small world, the university staff example from the slides. There are departments. There are employees, who work in those departments. There are activities, which departments run and employees volunteer for. And there are dependents, the family members of employees.",
+        "Picture that world gently. A few departments, each with a name and a number. Some people working in them. A handful of activities. That's all we need."] },
+      { t: 'Entities', lines: [
+        "An entity is a thing in that world with its own independent existence. One particular employee is an entity. So is one particular department.",
+        "Entities with the same attributes are grouped into an entity type. Employee is an entity type. Department is an entity type. In Chen notation, an entity type is a rectangle, with its name inside.",
+        "The entity set is all the entities of one type at a given moment: every employee the university has right now.",
+        "Our world has four entity types. Department. Employee. Activity. And Dependent. Four rectangles.",
+        "Notice what isn't on that list. Manager is not an entity type, and neither is supervisor. A manager is simply an employee playing a role in a relationship. We'll meet those roles soon."] },
+      { t: 'Attributes, one oval at a time', lines: [
+        "Attributes describe an entity. Each one is drawn as an oval, joined to its rectangle by a line.",
+        "Most attributes are simple. Salary is simple. Gender is simple. One value, one oval.",
+        "A composite attribute is made of parts. An employee's name is made of a first name and a last name. It's drawn as an oval with smaller ovals hanging from it, one for each part.",
+        "A multivalued attribute can hold several values for the same entity. A department may have several locations, so location is multivalued. It's drawn as a double oval, an oval inside an oval.",
+        "Keep composite and multivalued apart. An address split into street, city and postal code is composite: one address, made of parts. Several phone numbers is multivalued: many values of the same kind.",
+        "A derived attribute can be worked out from other data. Age can be worked out from birth date. The number of employees in a department can be found by counting them. A derived attribute is drawn as a dashed oval.",
+        "And a key attribute has a value that is unique for each entity. Its name is underlined. An employee's SIN is a key. An activity's number is a key. A department actually has two keys, because its number and its name are both unique.",
+        { q: "A gentle question. A student may have several hobbies, like swimming and reading. What kind of attribute is hobbies?", a: "Multivalued. Several values for one student, so it's drawn as a double oval." }] },
+      { t: 'Relationships', lines: [
+        "Entities don't sit alone. They're connected by relationships. A relationship type is drawn as a diamond, with lines to the rectangles it connects, and it usually comes from a verb.",
+        "Our world has six. An employee manages a department. An employee works for a department. A department runs activities. An employee volunteers for activities. An employee supervises other employees. And a dependent belongs to an employee.",
+        "The degree of a relationship is how many entity types take part. Most are binary: two entity types. A ternary relationship has three. And a relationship can even connect an entity type to itself.",
+        "That last kind is called recursive, or unary. Supervision is recursive: it connects Employee to Employee. To keep it clear, each side gets a role name. One employee is the supervisor. The other is the supervisee.",
+        "A relationship can have attributes of its own, describing the connection rather than either side. When an employee volunteers for an activity, we track hours per week. Those hours don't belong to the employee alone, or to the activity alone. They belong to the pair. So hours is an attribute of Volunteers.",
+        "In the same way, a manager's start date belongs to Manages, the relationship, and not to the employee."] },
+      { t: 'How many on each side', lines: [
+        "The cardinality ratio says how many entities one entity can be linked to through a relationship. There are three ratios: one to one, one to N, and M to N.",
+        "Manages is one to one. A department has one manager, and an employee manages at most one department.",
+        "Works for is N to one. Many employees work in a department, but each employee is assigned to just one department.",
+        "Runs is one to N. A department runs a number of activities, and each activity is run by a single department.",
+        "Volunteers is M to N. An employee may volunteer for several activities, and an activity has many volunteers.",
+        "Supervision is one to N. One supervisor, many supervisees. And an employee can have many dependents, while each dependent belongs to one employee, so that's one to N as well.",
+        "A few more from the quiz, to feel the rhythm. A user on Twitter and their tweets: one to N. A course and its prerequisites: M to N, and recursive, because a prerequisite is also a course. Users following other users: M to N, and recursive again.",
+        { q: "A gentle question. Each tweet has one author, and an author writes many tweets. What's the cardinality ratio?", a: "One to N. One user, many tweets." }] },
+      { t: 'Total and partial participation', lines: [
+        "The ratio tells us the most an entity can take part in. Participation tells us whether it has to take part at all.",
+        "Total participation means every entity of that type must take part. It's drawn as a double line between the rectangle and the diamond. Partial participation means some may not, and that's a single line.",
+        "Every department must have a manager, so Department's line to Manages is double. But most employees manage nothing, so Employee's line to Manages is single.",
+        "Every employee is assigned to a department: a double line. Every activity is run by a department: a double line. Every dependent belongs to an employee: a double line. But an employee may volunteer for nothing, and may have no dependents. Those lines are single.",
+        "Total participation has another name: existence dependency. The entity can't exist without being related.",
+        "Together, the cardinality ratio and participation are called the structural constraints.",
+        "When you read requirements, listen for the small words. Each, must, every, and is assigned point to total participation. May, can, and zero or more point to partial.",
+        { q: "A gentle question. Existence dependency is another name for what?", a: "Total participation. Drawn as a double line." }] },
+      { t: 'Weak entities', lines: [
+        "Now, the dependents. A dependent is recorded only by first name, gender, birth date and relationship. Two different employees could each have a dependent named Alex. So a first name alone can't identify a dependent.",
+        "Dependent is a weak entity type. It can only be identified together with the employee it belongs to, which is called its owner.",
+        "A weak entity type is drawn as a double rectangle. The relationship that connects it to its owner, the identifying relationship, is a double diamond. And its partial key, the first name, is underlined with a dashed line, because it's only unique among one employee's dependents.",
+        "The full key of a dependent is the owner's SIN plus the dependent's first name. And a weak entity always participates totally in its identifying relationship. There's no dependent without an employee.",
+        "So a weak entity meets two conditions. It's existence dependent on its owner. And its key comes, at least partly, from the owner's key.",
+        "That second condition matters. A section of a course must belong to a course, so it's existence dependent. But if each section has its own class code as its key, it doesn't need the course's key to be identified, so it is not weak. Total participation alone never makes an entity weak. Weakness is about the key.",
+        { q: "A gentle question. A section must belong to a course, but it has its own unique class code. Is section a weak entity?", a: "No. It's existence dependent, but its key doesn't come from the course." }] },
+      { t: 'Reading a diagram', lines: [
+        "One exam skill is reading a diagram and answering true, false or maybe. The rule for maybe is simple: answer maybe when the diagram doesn't show a statement to be true, but doesn't prove it false either.",
+        "Let's try a few against our university world, slowly.",
+        "Every department must have a manager. Look at the line from Department to Manages. It's double. So, true.",
+        "An activity can be run by two different departments. Runs is one to N, with Activity on the N side, so each activity is run by exactly one department. So, false.",
+        "An employee may volunteer for no activity at all. The line from Employee to Volunteers is single, which means partial. So, true.",
+        "Every employee is supervised by someone. In the diagram, the supervisee side has a single line, so the person at the very top can have no supervisor. False, from the diagram. If the requirements say each employee has a supervisor, you could argue for a double line instead. Whatever you choose, write down your assumption."] },
+      { t: 'From words to a diagram', lines: [
+        "On the exam you may be given a paragraph of requirements and asked to draw the diagram. Here's a calm way to do it.",
+        "First, the entities and relationships. Nouns that have data of their own become entity types. Verbs between them become relationships. Nouns like manager or supervisor are usually roles, not new entity types.",
+        "Then the ratios and participation, from words like one, several, each, must and may.",
+        "Then the attributes, and what kind each one is. Then the keys. If something can't be identified on its own, it's a weak entity.",
+        "And through all of it, write down your assumptions. If the text is unclear, a sensible assumption, clearly stated, earns credit.",
+        "Here's a worksheet example to picture. A social network user has a user ID, a name, an email and a phone number. Users can be friends with other users. Users post messages, and they can like other users' messages.",
+        "That gives two entity types, User and Message. Friend of is a recursive M to N relationship on User. Posts is one to N from User to Message, and every message must have an author, so Message participates totally. And Likes is M to N between User and Message, partial on both sides."] },
+      { t: 'Mapping: the entities', lines: [
+        "Now we turn the diagram into tables. There are seven steps, always in the same order. Let's walk through them slowly, building the university's tables as we go.",
+        "Step one: each strong entity type becomes a table. It keeps its simple attributes. A composite attribute contributes only its parts, so name becomes first name and last name. And the key becomes the primary key.",
+        "So we get Department, with its number and its name. Employee, with SIN, first name, last name, address, salary, gender and birth date. And Activity, with its number, its name and its location.",
+        "Step two: each weak entity type becomes a table, and it takes its owner's primary key as a foreign key. Its primary key is the owner's key plus the partial key.",
+        "So Dependent gets the employee's SIN, then the dependent's first name, gender, birth date and relationship. Its primary key is the SIN and the first name, together."] },
+      { t: 'Mapping: one to one, and one to N', lines: [
+        "Step three is for one to one relationships. Put a foreign key on one side, preferably the side with total participation. Every department has a manager, so Department gets the manager's SIN, along with the relationship's attribute, the start date.",
+        "Step four is for one to N relationships. The foreign key goes on the N side. Each employee works for one department, so Employee gets the department number. Each activity is run by one department, so Activity gets the department number too.",
+        "Supervision is one to N as well, and recursive. Each supervisee has one supervisor, so Employee gets one more column: its supervisor's SIN, renamed so the role is clear.",
+        "Why the N side? Because each row on the N side points to exactly one row on the one side, and a single value fits in a single column. On the one side you would need a list, and a list in a cell breaks first normal form.",
+        "So a one to N relationship never gets a table of its own.",
+        { q: "A gentle question. Works for is one to N. Which table gets the foreign key?", a: "Employee, the N side. Each employee stores its one department number." }] },
+      { t: 'Mapping: the new tables', lines: [
+        "Step five is for M to N relationships, and these get a new table. It holds the primary keys of both sides as foreign keys, and together they form its primary key. The relationship's own attributes go there too.",
+        "So Volunteers becomes a table called Volunteer, with the employee's SIN, the activity number, and the hours. Its key is the SIN and the activity number together.",
+        "Step six is for multivalued attributes. Each one gets its own table, holding the owner's key and the value, which together form the key. So the department locations become a table called Dep Location, with the department number and one location per row.",
+        "Step seven is for relationships with three or more participants. They get their own table, holding the keys of all of them. In the textbook, Supply connects a supplier, a project and a part, with a quantity. Its table holds all three keys, and the quantity.",
+        "And that's the whole university, in six tables. Department. Employee. Activity. Dependent. Dep Location. And Volunteer.",
+        "Marks are usually lost in three places: forgetting the table for the multivalued locations, putting hours into Employee, or giving a one to N relationship a table it doesn't need.",
+        { q: "A gentle question. Where do the volunteer hours go?", a: "In the Volunteer table, beside the employee's SIN and the activity number. Never in Employee." }] },
+      { t: 'Going backwards', lines: [
+        "Sometimes the exam goes the other way: here are the tables, now draw the ER diagram. No worksheet covered this, so here are the clues, one at a time.",
+        "A table whose key contains no foreign key was a strong entity.",
+        "A table whose key is an owner's key plus something extra was a weak entity, and the extra part is its partial key.",
+        "A table whose key is made of two foreign keys was an M to N relationship, and any other columns were the relationship's attributes. Three or more foreign keys in the key means a relationship with that many participants.",
+        "A table holding only an owner's key and one value was a multivalued attribute.",
+        "And a foreign key outside the key was a one to N relationship, with that table on the N side. If the foreign key is not null, that side participates totally. If it's unique, the relationship is one to one. And if it points back to its own table, the relationship is recursive.",
+        "Tables can't show everything a diagram can. Whether every course must have a section, for example, isn't visible in the tables. So once again, state your assumptions."] },
+      { t: 'One last slow walk', lines: [
+        "Let's take one last slow walk through the shapes. You don't have to do anything. Just let them go by.",
+        "A rectangle is an entity type. A double rectangle is a weak entity type.",
+        "A diamond is a relationship. A double diamond is the identifying relationship of a weak entity.",
+        "An oval is an attribute. Underlined, it's a key. Underlined with dashes, a partial key. A double oval is multivalued. A dashed oval is derived. And an oval with little ovals hanging from it is composite.",
+        "A single line is partial participation. A double line is total. And the one, the N and the M beside the diamond give the cardinality ratio.",
+        "And the seven steps. Strong entities become tables. Weak entities take their owner's key. One to one: a foreign key on the total side. One to N: a foreign key on the N side. M to N: a new table. Multivalued: a new table. Three or more participants: a new table.",
+        "Rectangles, ovals, diamonds and lines. That's all it is."] },
+      { t: 'Good night', lines: [
+        "That's the end of this bonus episode. You already know more of this than you think, and you'll know it a little better when you wake up.",
+        "Let the diagram fade. Let the shapes go soft. There's nothing more to do tonight.",
+        "Good night, and good luck on Sunday."] }
+    ]
   }
 ];
