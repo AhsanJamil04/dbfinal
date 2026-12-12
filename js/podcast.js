@@ -1,4 +1,4 @@
-/* podcast: Bedtime Databases, one recorded audio episode per night before the exam, with a synced transcript,
+/* podcast: Bedtime Databases, one recorded audio episode per night before the exam (Thursday to Saturday), with a synced transcript,
    chapters, a sleep timer, lock-screen controls and a dim night mode. Audio is in audio/bedtime-<id>.mp3. */
 (function () {
   const { $, $$, S, esc } = App;
@@ -6,7 +6,8 @@
   const au = new Audio(); au.preload = 'none';
   let cur = null, ui = null, sleep = null, lastSave = 0;
 
-  const src = ep => `audio/bedtime-${ep.id}.mp3`;
+  const src = ep => `audio/bedtime-${ep.id}.mp3${TIMES[ep.id] ? '?v=' + Math.round(TIMES[ep.id].dur * 10) : ''}`; // ?v changes when an episode is re-recorded, so saved offline copies refresh
+  App.podcastSrc = src;
   const clock = s => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}`; };
   const mins = ep => TIMES[ep.id] ? Math.round(TIMES[ep.id].dur / 60) : null;
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -145,8 +146,8 @@
     render: () => {
       const tn = tonight();
       return `<div class="crumb">Audio · one episode for each night before the exam</div><h1>Bedtime Databases</h1>
-      <p class="lede">A calm audio episode for each night before Sunday's exam, 14 to 15 minutes long, with a short 4-minute recap on Saturday. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
-      ${tn ? '' : '<p class="panel">No episode tonight: it is exam day or later. All four are still here to replay.</p>'}
+      <p class="lede">Three calm audio episodes, one for each night before Sunday's exam, each going over that day's part of the study plan: Thursday is tables, algebra and SQL; Friday is design and transactions; Saturday is constraints, triggers, security and recovery, then the reminders that earn marks. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
+      ${tn ? '' : '<p class="panel">No episode tonight: it is exam day or later. All three are still here to replay.</p>'}
       <div class="bd-player" data-pplayer><div class="bd-now"><div><div class="refs" data-pseg></div><b data-pname></b></div><span class="refs" data-psl></span></div>
         <div class="bd-seek"><span data-pt>0:00</span><input type="range" min="0" max="1000" value="0" data-pseek aria-label="Position in episode"><span data-pd>-0:00</span></div>
         <div class="bd-ctl"><button class="btn" data-pprev aria-label="Previous part">⏮</button><button class="btn" data-pskip="-15" aria-label="Back 15 seconds">−15s</button><button class="btn pri bd-big" data-pplay aria-label="Play">▶</button><button class="btn" data-pskip="30" aria-label="Forward 30 seconds">+30s</button><button class="btn" data-pnext aria-label="Next part">⏭</button></div>

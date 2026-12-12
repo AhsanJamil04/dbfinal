@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Records the Bedtime Databases episodes from js/podcast-data.js with the Kokoro neural voices (tools/kokoro.mjs) and ffmpeg.
-   Usage: KOKORO_DIR=<folder with kokoro-js installed> node tools/make-podcast.js [wed thu fri sat]
+   Usage: KOKORO_DIR=<folder with kokoro-js installed> node tools/make-podcast.js [thu fri sat]
    Writes audio/bedtime-<id>.mp3 and js/podcast-times.js (cue start times for the synced transcript). */
 const { execFileSync } = require('child_process');
 const fs = require('fs'), path = require('path'), os = require('os');
@@ -46,6 +46,7 @@ async function speak(who, text) {
 const timesFile = path.join(ROOT, 'js/podcast-times.js');
 let TIMES = {};
 if (fs.existsSync(timesFile)) { global.App = {}; eval(fs.readFileSync(timesFile, 'utf8')); TIMES = App.PODCAST_TIMES || {}; }
+for (const k of Object.keys(TIMES)) if (!EPS.some(e => e.id === k)) delete TIMES[k]; // drop episodes that no longer exist
 
 fs.mkdirSync(path.join(ROOT, 'audio'), { recursive: true });
 (async () => {

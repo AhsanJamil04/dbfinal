@@ -21,7 +21,7 @@ App.PLAN = [
         ['t3', 'Subqueries, set operators, GROUP BY and HAVING', 'sql|sql-subq', 50, 1],
         ['t4', 'Division in SQL (double NOT EXISTS), then INSERT, UPDATE, DELETE', 'sql|sql-division', 25, 1],
         ['t8', 'Playbook: how to answer a write-the-SQL question', 'playbook|pb-sql', 10, 1]] },
-      { from: '03:50', t: 'Bed: set an alarm for 11:00am (7 hours of sleep is what stores tonight)', bed: 1, tasks: [['w12', '', 'podcast|pod-wed', 15, 0]] }
+      { from: '03:50', t: 'Bed: set an alarm for 11:00am (7 hours of sleep is what stores tonight)', bed: 1, tasks: [['w12', '', 'podcast|pod-thu', 15, 0]] }
     ]
   },
   {
@@ -52,7 +52,7 @@ App.PLAN = [
         ['f9', 'Class Quizzes 9 and 10', 'quizzes|qz-q9', 30, 1],
         ['f10', 'Drills: ACID, conflicts, serializability, 2PL', 'drills|dr-txn', 30, 1],
         ['f11', 'Playbook: transaction questions', 'playbook|pb-txn', 15, 1]] },
-      { from: '23:15', t: 'Bed: alarm for 7:30am', bed: 1, tasks: [['t21', '', 'podcast|pod-thu', 14, 0]] }
+      { from: '23:15', t: 'Bed: alarm for 7:30am', bed: 1, tasks: [['t21', '', 'podcast|pod-fri', 21, 0]] }
     ]
   },
   {
@@ -78,7 +78,7 @@ App.PLAN = [
         ['f22', 'Flashcards: one pass, then only the ones you missed', 'cards', 30, 1],
         ['s8', 'Possible bonus: know your instructor\'s name and the Head of the School of Computer Science (check the SoCS website)', null, 5, 0],
         ['s10', 'Pack: student card, pens, pencils, eraser, water. Set two alarms for 6:45am', null, 5, 1]] },
-      { from: '22:00', t: 'Bed: asleep by 10:30', bed: 1, tasks: [['f25', '', 'podcast|pod-fri', 14, 0], ['s11', '', 'podcast|pod-sat', 4, 0]] }
+      { from: '22:00', t: 'Bed: asleep by 10:30', bed: 1, tasks: [['s11', '', 'podcast|pod-sat', 10, 0]] }
     ]
   },
   {

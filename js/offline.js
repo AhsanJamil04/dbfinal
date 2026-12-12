@@ -12,7 +12,7 @@
     ...[...document.querySelectorAll('script[src]')].map(s => s.getAttribute('src')),
     ...[...document.querySelectorAll('link[rel=stylesheet][href]')].map(l => l.getAttribute('href')),
     ...FONTS].filter(u => !/^https?:/.test(u));
-  const audio = () => [...Object.values(App.LESSON_AUDIO || {}).map(a => a.src), ...(App.PODCAST || []).map(e => `audio/bedtime-${e.id}.mp3`)];
+  const audio = () => [...Object.values(App.LESSON_AUDIO || {}).map(a => a.src), ...(App.PODCAST || []).map(e => App.podcastSrc ? App.podcastSrc(e) : `audio/bedtime-${e.id}.mp3`)];
   const abs = u => new URL(u, location.href).href;
   const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + ' MB';
 
@@ -30,6 +30,8 @@
       await c.put(abs(u), res);
       onstep && onstep(++i, list.length, bytes, u);
     }
+    const keep = new Set(audio().map(abs));
+    for (const req of await c.keys()) if (/\.mp3$/.test(new URL(req.url).pathname) && !keep.has(req.url)) await c.delete(req); // old recordings
     return bytes;
   }
   async function status() {

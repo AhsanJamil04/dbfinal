@@ -1,4 +1,4 @@
-/* plan: the study plan page (from Wednesday night to the exam), the home-page strip and day list, tick-offs in S 'plan' */
+/* plan: the study plan page (from Thursday night to the exam), the home-page strip and day list, tick-offs in S 'plan' */
 (function () {
   const { $, $$, S, esc } = App;
   const DAYS = App.PLAN || [];

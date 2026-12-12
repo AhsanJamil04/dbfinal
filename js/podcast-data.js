@@ -2,12 +2,12 @@
    (read by the co-host), a pause to answer in your head, then the answer. tools/make-podcast.js records them. */
 App.PODCAST = [
   {
-    id: 'wed', night: 'Wednesday night', date: '2026-12-09', title: 'Tables, algebra and queries',
+    id: 'thu', night: 'Thursday night', date: '2026-12-10', title: 'Tables, algebra and queries',
     blurb: 'The relational model, keys and integrity, relational algebra, and how SQL queries really run, NULLs and grouping included.',
     segs: [
       { t: 'Welcome', lines: [
         "Hi, and welcome to Bedtime Databases, a short series to help you get ready for the CIS 3530 final exam on Sunday morning.",
-        "There are four episodes, one for each night before the exam. Tonight, Wednesday, we cover the relational model, relational algebra and SQL queries. Thursday is database design: ER modelling and normalization. Friday is constraints, triggers, transactions, security and recovery. And Saturday is a short, calm recap of everything, the night before the exam.",
+        "There are three episodes, one for each night before the exam. Tonight, Thursday, we cover the relational model, relational algebra and SQL queries. Friday is database design, ER modelling and normalization, followed by transactions. And Saturday, the night before the exam, is constraints, triggers, security and recovery, then a calm recap of the reminders that earn marks.",
         "You don't need to take notes. Just get comfortable, let the ideas wash over you, and answer the little questions in your head when my co-host asks them. If you drift off, that's completely fine. Sleep is part of studying: your brain sorts out what you learned while you sleep.",
         "Let's begin."] },
       { t: 'The relational model', lines: [
@@ -68,15 +68,15 @@ App.PODCAST = [
         "A candidate key is a minimal superkey. Data can rule a key out, but never prove one.",
         "Sigma keeps rows. Pi keeps columns and removes duplicates. Product multiplies. Natural join matches attributes with the same name. Difference means never, and division means all.",
         "SQL runs FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY. Comparisons with null are unknown, and WHERE keeps only true. Aggregates skip nulls, except COUNT star. And NOT IN with a null returns nothing.",
-        "That's plenty for tonight. Tomorrow night, we'll design databases: ER diagrams and normalization. For now, let it all settle. Good night."] }
+        "That's plenty for tonight. Tomorrow night, we'll design databases, with ER diagrams and normalization, and then look at transactions. For now, let it all settle. Good night."] }
     ]
   },
   {
-    id: 'thu', night: 'Thursday night', date: '2026-12-10', title: 'Designing a database',
-    blurb: 'ER diagrams in Chen notation, the seven mapping steps, functional dependencies and closures, and normal forms from first to fourth.',
+    id: 'fri', night: 'Friday night', date: '2026-12-11', title: 'Design and transactions',
+    blurb: 'Today\'s work: ER diagrams in Chen notation, the seven mapping steps, functional dependencies and the normal forms, then transactions, ACID, conflicts, serializability and two-phase locking.',
     segs: [
       { t: 'Welcome back', lines: [
-        "Welcome back to Bedtime Databases. This is the Thursday episode, all about design: drawing ER diagrams, turning them into tables, and normalizing those tables.",
+        "Welcome back to Bedtime Databases. This is the Friday episode, going over today's work. First, design: drawing ER diagrams, turning them into tables, and normalizing those tables. Then transactions: what goes wrong when they run at the same time, and how locking keeps them safe.",
         "A tiny warm-up from last night. A candidate key is a minimal superkey. Keep that in mind, because keys are at the heart of everything tonight.",
         "Get comfortable. Here we go."] },
       { t: 'ER building blocks', lines: [
@@ -133,33 +133,6 @@ App.PODCAST = [
         "One last idea: multivalued dependencies. Imagine a table of students, their courses and their hobbies, where courses and hobbies have nothing to do with each other. To stay consistent, every course must be paired with every hobby. Student multi-determines course, independently of hobby.",
         "That table can be all key, and so already in BCNF, yet adding one hobby means adding a row for every course. Fourth normal form removes the multivalued dependency: split it into student with course, and student with hobby.",
         { q: "Quick question. A relation has the primary key X Y, and Y determines Z. What is its highest normal form?", a: "First normal form. Z depends on Y, which is only part of the key. That partial dependency breaks second normal form." }] },
-      { t: 'Winding down', lines: [
-        "Let's slow down. Here is the exam method for normalization, nice and slow.",
-        "One: find the candidate keys with closures. Two: label each dependency as full, partial or transitive. Three: name the highest normal form. A partial dependency stops you at first, a transitive one stops you at second, and a determinant that isn't a candidate key stops you at third. Four: decompose, and say why it is non-loss.",
-        "And for ER: rectangles, ovals and diamonds. Doubles mean weak, multivalued or total. Foreign keys go on the N side, and M to N gets its own table.",
-        "Tomorrow night: constraints, triggers, transactions, security and recovery. That's enough for tonight. Sleep well."] }
-    ]
-  },
-  {
-    id: 'fri', night: 'Friday night', date: '2026-12-11', title: 'Keeping data correct and safe',
-    blurb: 'Constraints and triggers, transactions and ACID, serializability and two-phase locking, security, and crash recovery.',
-    segs: [
-      { t: 'Welcome', lines: [
-        "Welcome to the Friday episode of Bedtime Databases. Tonight is about keeping data correct and safe: constraints and triggers, transactions and locking, security, and recovery after a crash.",
-        "A warm-up from last night: in a one to N relationship, the foreign key goes on the N side. Good. Let's begin."] },
-      { t: 'DDL and constraints', lines: [
-        "The data definition language creates and changes structure: CREATE TABLE, ALTER, DROP and TRUNCATE. The review said this part is conceptual on the exam, so focus on what each statement and constraint does, not on exact syntax.",
-        "Primary key means unique and not null. Unique declares an alternate key, and unlike a primary key it allows nulls. Not null makes a value required. Check tests a condition on each row. And a foreign key, written with REFERENCES, enforces referential integrity.",
-        "What if someone deletes a parent row that child rows still reference? By default, Postgres rejects the delete. With ON DELETE CASCADE, the child rows are deleted too. With ON DELETE SET NULL, the child rows stay, and their foreign key becomes null.",
-        "CREATE TABLE AS copies the columns and rows of a query, but none of the constraints, not even the primary key. ALTER TABLE adds or drops columns and constraints, and a new column starts out null. DROP TABLE removes the table, and Postgres refuses if a foreign key depends on it, unless you add CASCADE. TRUNCATE empties the table, but keeps it.",
-        { q: "Quick question. Does CREATE TABLE AS copy the primary key?", a: "No. It copies the columns and rows, but no constraints at all." }] },
-      { t: 'Triggers', lines: [
-        "Some rules can't be written as a constraint, because they involve other rows or other tables. For example: a club's president must be one of its members. Rules like that need a trigger.",
-        "A trigger runs automatically when an event happens on a table. It has an event, which is an insert, update or delete; an optional condition; and an action, which runs a function.",
-        "A before trigger can check or change the new row before it is written. An after trigger reacts once the change has succeeded, which suits logging. For each row fires once per affected row. For each statement fires once per statement, even if no rows are affected.",
-        "Inside a row trigger, NEW is the row after the change, and OLD is the row before. An insert has only NEW. A delete has only OLD. An update has both.",
-        "In Postgres a trigger takes two steps. First, write a function that returns trigger. Then create the trigger, naming the table, the timing, the event and the function. In a before trigger, return NEW to let the change go ahead, raise an exception to reject it, or return null to quietly skip the row.",
-        { q: "Quick question. A row trigger fires on delete. Can it use NEW?", a: "No. A deleted row only has OLD, the row as it was before." }] },
       { t: 'Transactions and ACID', lines: [
         "A transaction is a logical unit of work: a sequence of reads and writes that must happen completely, or not at all. It ends with COMMIT, which makes the changes permanent, or ROLLBACK, which undoes them.",
         "Writing a value puts it in a buffer in memory. The change reaches the disk later, and until commit, it isn't permanent.",
@@ -184,6 +157,35 @@ App.PODCAST = [
         "Strict two-phase locking also holds every exclusive lock until the transaction commits or aborts. Then no one reads uncommitted data, so there are no dirty reads and no cascading rollbacks. Most systems use it.",
         "Two-phase locking does not prevent deadlock. If T1 holds X and wants Y, while T2 holds Y and wants X, each waits for the other forever. That is a cycle in the wait-for graph. The system detects it, and aborts one transaction, the victim, so the other can finish.",
         { q: "Quick question. Does two-phase locking prevent deadlock?", a: "No. It guarantees serializability, but deadlocks can still happen, and the system must detect them." }] },
+      { t: 'Winding down', lines: [
+        "Let's slow down. Here is the exam method for normalization, nice and slow.",
+        "One: find the candidate keys with closures. Two: label each dependency as full, partial or transitive. Three: name the highest normal form. A partial dependency stops you at first, a transitive one stops you at second, and a determinant that isn't a candidate key stops you at third. Four: decompose, and say why it is non-loss.",
+        "And for ER: rectangles, ovals and diamonds. Doubles mean weak, multivalued or total. Foreign keys go on the N side, and M to N gets its own table.",
+        "And for transactions: ACID. A conflict needs different transactions, the same item, and a write. No cycle in the precedence graph means serializable. Two-phase locking means serializable, strict means no dirty reads, and deadlock can still happen.",
+        "Tomorrow night is the last episode: constraints, triggers, security and recovery, then the reminders that earn marks. That's enough for tonight. Sleep well."] }
+    ]
+  },
+  {
+    id: 'sat', night: 'Saturday night', date: '2026-12-12', title: 'The night before',
+    blurb: 'This morning\'s topics, constraints, triggers, security and recovery, then exam logistics, the ten traps that cost the most marks, and what to do if you get stuck.',
+    segs: [
+      { t: 'The night before', lines: [
+        "Hi. This is the last episode of Bedtime Databases, the night before the exam. It's calm and gentle. First, a slow pass over this morning's topics: constraints, triggers, security and recovery. Then the reminders that earn marks.",
+        "First, the practical bits. The exam is tomorrow, Sunday, from eight thirty to ten thirty in the morning, in Rozanski Hall, room 101. Set two alarms, have your student card ready, and plan to arrive ten minutes early.",
+        "The paper has a multiple choice section, then four or five short answers, which carry more of the marks. Read the whole paper first. In multiple choice, read every option, and never leave a blank. In the short answers, show your method, because the steps earn marks even when the final answer slips."] },
+      { t: 'DDL and constraints', lines: [
+        "The data definition language creates and changes structure: CREATE TABLE, ALTER, DROP and TRUNCATE. The review said this part is conceptual on the exam, so focus on what each statement and constraint does, not on exact syntax.",
+        "Primary key means unique and not null. Unique declares an alternate key, and unlike a primary key it allows nulls. Not null makes a value required. Check tests a condition on each row. And a foreign key, written with REFERENCES, enforces referential integrity.",
+        "What if someone deletes a parent row that child rows still reference? By default, Postgres rejects the delete. With ON DELETE CASCADE, the child rows are deleted too. With ON DELETE SET NULL, the child rows stay, and their foreign key becomes null.",
+        "CREATE TABLE AS copies the columns and rows of a query, but none of the constraints, not even the primary key. ALTER TABLE adds or drops columns and constraints, and a new column starts out null. DROP TABLE removes the table, and Postgres refuses if a foreign key depends on it, unless you add CASCADE. TRUNCATE empties the table, but keeps it.",
+        { q: "Quick question. Does CREATE TABLE AS copy the primary key?", a: "No. It copies the columns and rows, but no constraints at all." }] },
+      { t: 'Triggers', lines: [
+        "Some rules can't be written as a constraint, because they involve other rows or other tables. For example: a club's president must be one of its members. Rules like that need a trigger.",
+        "A trigger runs automatically when an event happens on a table. It has an event, which is an insert, update or delete; an optional condition; and an action, which runs a function.",
+        "A before trigger can check or change the new row before it is written. An after trigger reacts once the change has succeeded, which suits logging. For each row fires once per affected row. For each statement fires once per statement, even if no rows are affected.",
+        "Inside a row trigger, NEW is the row after the change, and OLD is the row before. An insert has only NEW. A delete has only OLD. An update has both.",
+        "In Postgres a trigger takes two steps. First, write a function that returns trigger. Then create the trigger, naming the table, the timing, the event and the function. In a before trigger, return NEW to let the change go ahead, raise an exception to reject it, or return null to quietly skip the row.",
+        { q: "Quick question. A row trigger fires on delete. Can it use NEW?", a: "No. A deleted row only has OLD, the row as it was before." }] },
       { t: 'Security', lines: [
         "Security protects three things, often called C I A. Confidentiality: no unauthorized reading. Integrity: no improper changes. Availability: the data is there when it's needed.",
         "Authentication asks who you are. Authorization asks what you may do. In SQL, GRANT gives privileges and REVOKE takes them away. Roles bundle privileges, so you can grant one role to many users. And the principle of least privilege says: give each user only what the job needs.",
@@ -195,23 +197,6 @@ App.PODCAST = [
         "After a crash, a transaction that committed is redone with its new values, scanning forward. A transaction that never committed is undone with its old values, scanning backward.",
         "Checkpoints limit the work. At a checkpoint, changes are forced to disk. So a transaction that committed before the last checkpoint needs nothing at all. Committed after it means redo, and never committed means undo.",
         { q: "Quick question. The log shows that T1 changed A from five to eight, and never committed. T2 changed B from three to nine, and committed. What does recovery do?", a: "Undo T1, so A goes back to five. And redo T2, so B is nine." }] },
-      { t: 'Winding down', lines: [
-        "Let's slow right down.",
-        "A primary key is unique and not null. Foreign keys protect references, and deleting a referenced parent is rejected by default.",
-        "Triggers are event, condition, action. NEW for insert and update, OLD for update and delete.",
-        "ACID. A conflict needs different transactions, the same item, and a write. No cycle means serializable. Two-phase locking means serializable, strict means no dirty reads, and deadlock can still happen.",
-        "Committed means redo, never committed means undo, and anything committed before the checkpoint can be left alone.",
-        "That's the whole course covered. Tomorrow night is the short final episode: just the most important reminders. Good night."] }
-    ]
-  },
-  {
-    id: 'sat', night: 'Saturday night', date: '2026-12-12', title: 'The night before',
-    blurb: 'A short, calm recap: exam logistics, the ten traps that cost the most marks, and what to do if you get stuck.',
-    segs: [
-      { t: 'The night before', lines: [
-        "Hi. This is the last episode of Bedtime Databases, the night before the exam. It's short and gentle. Nothing new tonight, just the reminders that earn marks.",
-        "First, the practical bits. The exam is tomorrow, Sunday, from eight thirty to ten thirty in the morning, in Rozanski Hall, room 101. Set two alarms, have your student card ready, and plan to arrive ten minutes early.",
-        "The paper has a multiple choice section, then four or five short answers, which carry more of the marks. Read the whole paper first. In multiple choice, read every option, and never leave a blank. In the short answers, show your method, because the steps earn marks even when the final answer slips."] },
       { t: 'Ten things to remember', lines: [
         "Now, ten things to remember. Just let them settle.",
         "One. Data can prove that something is not a key, or that a dependency fails. It can never prove that one holds.",

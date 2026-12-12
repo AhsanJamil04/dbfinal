@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
 });
 
 async function audio(r) {
-  const cache = await caches.open(C), hit = await cache.match(r.url, { ignoreSearch: true });
+  const cache = await caches.open(C), hit = await cache.match(r.url); // exact: a re-recorded episode has a new ?v
   if (!hit) return fetch(r);
   const range = r.headers.get('range');
   if (!range) return hit;
