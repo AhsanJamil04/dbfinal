@@ -1,4 +1,4 @@
-/* podcast: Bedtime Databases, one recorded audio episode per night before the exam (Thursday to Saturday) plus two bonus episodes (a slower one on the ER model, and a half hour on transactions for the car), with a synced transcript,
+/* podcast: Bedtime Databases, one recorded audio episode per night before the exam (Thursday to Saturday) plus three bonus episodes (a slower one on the ER model, a half hour on transactions for the car, and a half-hour whole-course warm-up for the trip to the exam), with a synced transcript,
    chapters, a sleep timer, lock-screen controls and a dim night mode. Audio is in audio/bedtime-<id>.mp3. */
 (function () {
   const { $, $$, S, esc } = App;
@@ -146,7 +146,7 @@
     render: () => {
       const tn = tonight();
       return `<div class="crumb">Audio · one episode for each night before the exam</div><h1>Bedtime Databases</h1>
-      <p class="lede">Three calm audio episodes, one for each night before Sunday's exam, each going over that day's part of the study plan: Thursday is tables, algebra and SQL; Friday is design and transactions; Saturday is constraints, triggers, security and recovery, then the reminders that earn marks. There's also a slower bonus episode on just the ER model, read at a gentler pace for falling asleep to on any night, and a bonus on transactions made for the car: about half an hour at a normal pace, with questions to answer out loud. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
+      <p class="lede">Three calm audio episodes, one for each night before Sunday's exam, each going over that day's part of the study plan: Thursday is tables, algebra and SQL; Friday is design and transactions; Saturday is constraints, triggers, security and recovery, then the reminders that earn marks. There's also a slower bonus episode on just the ER model, read at a gentler pace for falling asleep to on any night, and a bonus on transactions made for the car: about half an hour at a normal pace, with questions to answer out loud. And on exam morning, <b>On the way to the exam</b> is a half-hour warm-up for the trip there: the whole course one last time, in exam order. Press play, lock your phone and put it down: it keeps playing with the screen off. Every few minutes a second voice asks a quick question, then pauses so you can answer in your head.</p>
       ${tn ? '' : '<p class="panel">No episode tonight: it is exam day or later. All the episodes are still here to replay.</p>'}
       <div class="bd-player" data-pplayer><div class="bd-now"><div><div class="refs" data-pseg></div><b data-pname></b></div><span class="refs" data-psl></span></div>
         <div class="bd-seek"><span data-pt>0:00</span><input type="range" min="0" max="1000" value="0" data-pseek aria-label="Position in episode"><span data-pd>-0:00</span></div>

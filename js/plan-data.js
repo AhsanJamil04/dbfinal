@@ -87,7 +87,8 @@ App.PLAN = [
         ['u1', 'Breakfast. No new topics today', null, 15, 0],
         ['u2', 'Last-minute revision mode', 'revise', 35, 1]] },
       { from: '07:50', to: '08:30', t: 'Go', tasks: [
-        ['u3', 'Leave for ROZH 101 and be seated by 8:15', null, 0, 1]] }
+        ['u3', 'Leave for ROZH 101 and be seated by 8:15', null, 0, 1],
+        ['u4', 'On the way: the exam-morning podcast', 'podcast|pod-exam', 29, 0]] }
     ]
   }
 ];
